@@ -145,6 +145,37 @@
 
     .tool-tab.active .tab-index { background: rgba(255, 255, 255, 0.18); }
 
+    .tool-menu-toggle {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13.5px;
+    }
+
+    .tool-menu-toggle:hover,
+    .tool-menu-toggle[aria-expanded="true"] {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .tool-submenu {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 8px;
+    }
+
+    .tool-submenu[hidden] { display: none; }
+
     .main {
       grid-column: 2;
       grid-row: 2;
@@ -181,6 +212,12 @@
         min-height: 48px;
         padding: 6px;
       }
+      .tool-menu-toggle {
+        justify-content: center;
+        min-height: 48px;
+        padding: 6px;
+      }
+      .tool-menu-toggle .tab-name { display: none; }
       .tab-index { margin: 0; }
       .tab-name { display: none; }
       .actions .action-button:first-child { display: none; }
@@ -302,44 +339,49 @@
 
     <aside class="sidebar" aria-label="Tool tabs">
       <nav class="tool-list" id="toolList">
-        <button class="tool-tab active" type="button" data-target="panel-pdf" data-file="PDF.html">
-          <span class="tab-index">1</span><span class="tab-name">PDF</span>
-        </button>
-        <button class="tool-tab" type="button" data-target="panel-boq" data-file="BOQ Design System.html">
-          <span class="tab-index">2</span><span class="tab-name">BOQ Design System</span>
-        </button>
-        <button class="tool-tab" type="button" data-target="panel-lock" data-file="Case Locking System.html">
-          <span class="tab-index">3</span><span class="tab-name">Case Locking System</span>
-        </button>
-        <button class="tool-tab" type="button" data-target="panel-finder" data-file="command finder.html">
+        <button class="tool-tab active" type="button" data-target="panel-finder" data-file="command finder.html">
           <span class="tab-index">4</span><span class="tab-name">Command Finder</span>
         </button>
         <button class="tool-tab" type="button" data-target="panel-formatter" data-file="Command formater.html">
           <span class="tab-index">5</span><span class="tab-name">Command Formatter</span>
         </button>
-        <button class="tool-tab" type="button" data-target="panel-convence" data-file="Convence.html">
-          <span class="tab-index">6</span><span class="tab-name">Convence</span>
-        </button>
-        <button class="tool-tab" type="button" data-target="panel-cld" data-file="g cld.html">
-          <span class="tab-index">7</span><span class="tab-name">G CLD</span>
-        </button>
-        <button class="tool-tab" type="button" data-target="panel-repair" data-file="Repair.1.html">
-          <span class="tab-index">8</span><span class="tab-name">Repair</span>
-        </button>
-        <button class="tool-tab" type="button" data-target="panel-sd" data-file="sd.html">
-          <span class="tab-index">9</span><span class="tab-name">SD</span>
-        </button>
-        <button class="tool-tab" type="button" data-target="panel-warranty" data-file="Warranty status.html">
-          <span class="tab-index">10</span><span class="tab-name">Warranty Status</span>
-        </button>
         <button class="tool-tab" type="button" data-target="panel-hex-converter" data-file="HEX  Converter.html">
           <span class="tab-index">11</span><span class="tab-name">HEX Converter</span>
         </button>
+        <button class="tool-menu-toggle" id="moreToolsToggle" type="button" aria-controls="moreToolsItems" aria-expanded="false">
+          <span class="tab-index">+</span><span class="tab-name">More Tools</span>
+        </button>
+        <div class="tool-submenu" id="moreToolsItems" hidden>
+          <button class="tool-tab" type="button" data-target="panel-pdf" data-file="PDF.html">
+            <span class="tab-index">1</span><span class="tab-name">PDF</span>
+          </button>
+          <button class="tool-tab" type="button" data-target="panel-boq" data-file="BOQ Design System.html">
+            <span class="tab-index">2</span><span class="tab-name">BOQ Design System</span>
+          </button>
+          <button class="tool-tab" type="button" data-target="panel-lock" data-file="Case Locking System.html">
+            <span class="tab-index">3</span><span class="tab-name">Case Locking System</span>
+          </button>
+          <button class="tool-tab" type="button" data-target="panel-convence" data-file="Convence.html">
+            <span class="tab-index">6</span><span class="tab-name">Convence</span>
+          </button>
+          <button class="tool-tab" type="button" data-target="panel-cld" data-file="g cld.html">
+            <span class="tab-index">7</span><span class="tab-name">G CLD</span>
+          </button>
+          <button class="tool-tab" type="button" data-target="panel-repair" data-file="Repair.1.html">
+            <span class="tab-index">8</span><span class="tab-name">Repair</span>
+          </button>
+          <button class="tool-tab" type="button" data-target="panel-sd" data-file="sd.html">
+            <span class="tab-index">9</span><span class="tab-name">SD</span>
+          </button>
+          <button class="tool-tab" type="button" data-target="panel-warranty" data-file="Warranty status.html">
+            <span class="tab-index">10</span><span class="tab-name">Warranty Status</span>
+          </button>
+        </div>
       </nav>
     </aside>
 
     <main class="main" id="main">
-      <section class="frame-panel active" id="panel-pdf">
+      <section class="frame-panel" id="panel-pdf">
         <iframe title="PDF" data-embedded="pdf"></iframe>
       </section>
       <section class="frame-panel" id="panel-boq">
@@ -348,7 +390,7 @@
       <section class="frame-panel" id="panel-lock">
         <iframe title="Case Locking System" data-embedded="lock"></iframe>
       </section>
-      <section class="frame-panel" id="panel-finder">
+      <section class="frame-panel active" id="panel-finder">
         <iframe title="Command Finder" data-embedded="finder"></iframe>
       </section>
       <section class="frame-panel" id="panel-formatter">
@@ -379,6 +421,44 @@
     const loginOverlay = document.getElementById("login-overlay");
     const loginFrame = document.getElementById("login-frame");
     const logoutButton = document.getElementById("logoutButton");
+    const moreToolsToggle = document.getElementById("moreToolsToggle");
+    const moreToolsItems = document.getElementById("moreToolsItems");
+    const MORE_TOOLS_PASSWORD_SHA256 = "168f81b180504fce42d136d09afd83e4f686643113ab5abdc9f5eed9ef36a9da";
+
+    async function toggleMoreTools() {
+      if (sessionStorage.getItem("moreToolsUnlocked") !== "true") {
+        const password = window.prompt("Enter password to open More Tools");
+        if (password === null) return;
+        if (!window.crypto || !window.crypto.subtle) {
+          window.alert("Password check is unavailable. Open this site over HTTPS.");
+          return;
+        }
+
+        let digest;
+        try {
+          digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
+        } catch (error) {
+          console.error("More Tools password check failed.", error);
+          window.alert("Password check failed. Please try again.");
+          return;
+        }
+
+        const passwordHash = Array.from(new Uint8Array(digest), byte =>
+          byte.toString(16).padStart(2, "0")
+        ).join("");
+        if (passwordHash !== MORE_TOOLS_PASSWORD_SHA256) {
+          window.alert("Incorrect password.");
+          return;
+        }
+        sessionStorage.setItem("moreToolsUnlocked", "true");
+      }
+
+      const expanded = moreToolsItems.hidden;
+      moreToolsItems.hidden = !expanded;
+      moreToolsToggle.setAttribute("aria-expanded", String(expanded));
+    }
+
+    moreToolsToggle.addEventListener("click", toggleMoreTools);
 
     function unlockSystem() {
       loginOverlay.classList.add("hidden");
@@ -387,6 +467,9 @@
 
     function lockSystem() {
       sessionStorage.removeItem("unifiedToolsAuthenticated");
+      sessionStorage.removeItem("moreToolsUnlocked");
+      moreToolsItems.hidden = true;
+      moreToolsToggle.setAttribute("aria-expanded", "false");
       loginOverlay.classList.remove("hidden");
       if (typeof decodeEmbedded === "function") {
         loginFrame.srcdoc = decodeEmbedded("pdf");
@@ -433,6 +516,7 @@
     let activeTab = tabs[0];
 
     function activateTab(tab) {
+      if (tab.closest("#moreToolsItems") && sessionStorage.getItem("moreToolsUnlocked") !== "true") return;
       activeTab = tab;
       tabs.forEach((item) => item.classList.toggle("active", item === tab));
       panels.forEach((panel) => panel.classList.toggle("active", panel.id === tab.dataset.target));
@@ -474,7 +558,7 @@
 
     document.addEventListener("keydown", (event) => {
       if (event.altKey && /^[1-9]$/.test(event.key)) {
-        const tab = tabs[Number(event.key) - 1];
+        const tab = tabs.find((item) => item.querySelector(".tab-index").textContent.trim() === event.key);
         if (tab) activateTab(tab);
       }
     });
