@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>String Formatter</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #83a4d4, #b6fbff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 1150px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #333333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        label {
+            font-size: 18px;
+            margin-bottom: 10px;
+            display: block;
+            color: #1f0202;
+        }
+        input {
+            width: calc(100% - 20px);
+            padding: 15px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+        button {
+            padding: 15px 30px;
+            margin: 5px;
+            background-color: #28a745;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+            flex: 1;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #10a831;
+            transform: scale(1.05);
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .output-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        .output {
+            width: 30%;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            word-wrap: break-word;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 10px;
+            position: relative;
+        }
+        .outputCypress {
+            border-color: #007bff;
+            color: #007bff;
+        }
+        .outputAMX {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+        .outputAMX-2 {
+            border-color: #9fff22;
+            background-color: #e1f7d5;
+            color: #2d6a4f;
+            border: 2px solid #2d6a4f;
+        }
+        .outputCommand {
+            border-color: #28a745;
+            color: #6ca728;
+        }
+        .outputBxb {
+            border-color: #9fff22;
+            color: #ff5722;
+        }
+        .outputPlainText {
+            border-color: #6f42c1;
+            color: #6f42c1;
+        }
+        .outputAsciiHex {
+            border-color: #17a2b8;
+            color: #117a8b;
+        }
+        .button-group-bottom {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        .clear-button, .copy-button {
+            padding: 5px 20px;
+            border: none;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        .clear-button {
+            background-color: #dc3545;
+        }
+        .clear-button:hover {
+            background-color: #c82333;
+        }
+        .copy-button {
+            background-color: #007bff;
+        }
+        .copy-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Command Formatter</h1>
+        <label for="inputString">BY Neyaj</label>
+        <input type="text" id="inputString" placeholder="Enter command or plain text">
+        
+        <div class="button-group">
+            <button onclick="formatString('Cypress')">Cypress</button>
+            <button onclick="formatString('AMX')">AMX</button>
+            <button onclick="formatString('AMX-2')">AMX-2</button>
+            <button onclick="addCommand()">K1US</button>
+            <button onclick="formatBxb()">BXB</button>
+            <button onclick="formatPlainText()">Plain Text</button>
+            <button onclick="formatAsciiToHex()">ASCII to Hex</button>
+            <button onclick="cleanFields()">Clean</button>
+        </div>
+
+        <div class="output-container">
+            <div id="outputCypress" class="output outputCypress">
+                <div class="output-content"></div>
+                <div class="button-group-bottom">
+                    <button class="copy-button" onclick="copyToClipboard('outputCypress')">Copy</button>
+                    <button class="clear-button" onclick="clearOutput('outputCypress')">Clear</button>
+                </div>
+            </div>
+            <div id="outputAMX" class="output outputAMX">
+                <div class="output-content"></div>
+                <div class="button-group-bottom">
+                    <button class="copy-button" onclick="copyToClipboard('outputAMX')">Copy</button>
+                    <button class="clear-button" onclick="clearOutput('outputAMX')">Clear</button>
+                </div>
+            </div>
+            <div id="outputAMX-2" class="output outputAMX-2">
+                <div class="output-content"></div>
+                <div class="button-group-bottom">
+                    <button class="copy-button" onclick="copyToClipboard('outputAMX-2')">Copy</button>
+                    <button class="clear-button" onclick="clearOutput('outputAMX-2')">Clear</button>
+                </div>
+            </div>
+            <div id="outputCommand" class="output outputCommand">
+                <div class="output-content"></div>
+                <div class="button-group-bottom">
+                    <button class="copy-button" onclick="copyToClipboard('outputCommand')">Copy</button>
+                    <button class="clear-button" onclick="clearOutput('outputCommand')">Clear</button>
+                </div>
+            </div>
+            <div id="outputBxb" class="output outputBxb">
+                <div class="output-content"></div>
+                <div class="button-group-bottom">
+                    <button class="copy-button" onclick="copyToClipboard('outputBxb')">Copy</button>
+                    <button class="clear-button" onclick="clearOutput('outputBxb')">Clear</button>
+                </div>
+            </div>
+            <div id="outputPlainText" class="output outputPlainText">
+                <div class="output-content"></div>
+                <div class="button-group-bottom">
+                    <button class="copy-button" onclick="copyToClipboard('outputPlainText')">Copy</button>
+                    <button class="clear-button" onclick="clearOutput('outputPlainText')">Clear</button>
+                </div>
+            </div>
+            <div id="outputAsciiHex" class="output outputAsciiHex">
+                <div class="output-content"></div>
+                <div class="button-group-bottom">
+                    <button class="copy-button" onclick="copyToClipboard('outputAsciiHex')">Copy</button>
+                    <button class="clear-button" onclick="clearOutput('outputAsciiHex')">Clear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatString(buttonType) {
+            const inputString = document.getElementById('inputString').value.trim();
+            const pairs = inputString.split(' ');
+
+            let formattedString = '';
+
+            if (buttonType === 'Cypress') {
+                formattedString = pairs.map(pair => `\\x${pair}`).join('');
+                document.querySelector('#outputCypress .output-content').innerText = formattedString;
+            } else if (buttonType === 'AMX') {
+                formattedString = pairs.map(pair => `$${pair}`).join(',"');
+                document.querySelector('#outputAMX .output-content').innerText = formattedString;
+            } else if (buttonType === 'AMX-2') {
+                formattedString = pairs.map(pair => `$${pair}`).join(',$0D,$0A"');
+                document.querySelector('#outputAMX-2 .output-content').innerText = formattedString;
+            }
+        }
+
+        function addCommand() {
+            const inputString = document.getElementById('inputString').value.trim();
+            const commandOutput = document.querySelector('#outputCommand .output-content');
+            const command = inputString + ',$0D,$0A"';
+            commandOutput.innerText = command;
+        }
+
+        function formatBxb() {
+            const inputString = document.getElementById('inputString').value.trim();
+            const formattedString = inputString.match(/.{1,2}/g).map(pair => `\\x${pair}`).join('');
+            document.querySelector('#outputBxb .output-content').innerText = formattedString;
+        }
+
+        function formatPlainText() {
+            const inputString = document.getElementById('inputString').value;
+            const formattedString = Array.from(new TextEncoder().encode(inputString), byte =>
+                byte.toString(16).padStart(2, '0')
+            ).join('').toUpperCase();
+            document.querySelector('#outputPlainText .output-content').innerText = formattedString;
+        }
+
+        function formatAsciiToHex() {
+            const inputString = document.getElementById('inputString').value;
+            const formattedString = Array.from(new TextEncoder().encode(inputString), byte =>
+                byte.toString(16).padStart(2, '0')
+            ).join(' ').toUpperCase();
+            document.querySelector('#outputAsciiHex .output-content').innerText = formattedString;
+        }
+
+        function cleanFields() {
+            document.getElementById('inputString').value = '';
+            clearOutput('outputCypress');
+            clearOutput('outputAMX');
+            clearOutput('outputAMX-2');
+            clearOutput('outputCommand');
+            clearOutput('outputBxb');
+            clearOutput('outputPlainText');
+            clearOutput('outputAsciiHex');
+        }
+
+        function clearOutput(outputId) {
+            document.querySelector(`#${outputId} .output-content`).innerText = '';
+        }
+
+        function copyToClipboard(outputId) {
+            const text = document.querySelector(`#${outputId} .output-content`).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard');
+            }).catch(err => {
+                alert('Failed to copy');
+            });
+        }
+    </script>
+
+</body>
+</html>

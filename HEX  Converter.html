@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Multi Hex Converter</title>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-color: #fff7f0;
+      --text-color: #222;
+      --box-color: #ffffff;
+      --input-bg: #f9f9f9;
+      --accent: #ff6f00;
+      --copy-btn: #388e3c;
+      --clear-btn: #c62828;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: var(--accent);
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .box {
+      background: var(--box-color);
+      padding: 20px;
+      border-radius: 12px;
+      border-radius: 12; black
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease;
+    }
+
+    .box:hover {
+      transform: translateY(-2px);
+    }
+
+    .box label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--input-bg);
+      color: var(--text-color);
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      font-size: 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.3s ease;
+    }
+
+    .convert-btn {
+      background-color: var(--accent);
+      color: white;
+    }
+
+    .copy-btn {
+      background-color: var(--copy-btn);
+      color: white;
+    }
+
+    .box-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .box-actions button {
+      width: auto;
+      flex: 1;
+      margin-bottom: 10px;
+    }
+
+    .box-clean-btn {
+      background-color: var(--clear-btn);
+      color: white;
+    }
+
+    .clear-btn {
+      background-color: var(--clear-btn);
+      color: white;
+      max-width: 300px;
+      margin: 40px auto 0;
+      display: block;
+    }
+
+    textarea {
+      resize: none;
+      height: 60px;
+    }
+
+    @media (max-width: 600px) {
+      .box {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2><i class="fas fa-exchange-alt"></i> Multi Hex Converter Tool</h2>
+
+  <div class="grid-container">
+
+    <!-- Hex to Decimal -->
+    <div class="box">
+      <label>Hex to Numerical:</label>
+      <input type="text" id="hexToDecimalInput" placeholder="Enter hex (e.g. 1A)">
+      <button class="convert-btn" onclick="convertToDecimal()"><i class="fas fa-sync-alt"></i> Convert</button>
+      <textarea id="decimalOutput" readonly></textarea>
+      <div class="box-actions">
+        <button class="copy-btn" onclick="copyToClipboard('decimalOutput')"><i class="fas fa-copy"></i> Copy</button>
+        <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
+      </div>
+    </div>
+
+    <!-- Decimal to Hex -->
+    <div class="box">
+      <label>Numerical to Hex:</label>
+      <input type="number" id="decimalInput" placeholder="Enter number">
+      <button class="convert-btn" onclick="convertToHex()"><i class="fas fa-sync-alt"></i> Convert</button>
+      <textarea id="hexOutput" readonly></textarea>
+      <div class="box-actions">
+        <button class="copy-btn" onclick="copyToClipboard('hexOutput')"><i class="fas fa-copy"></i> Copy</button>
+        <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
+      </div>
+    </div>
+
+    <!-- Hex to ASCII -->
+    <div class="box">
+      <label>Hex to ASCII:</label>
+      <input type="text" id="hexAsciiInput" placeholder="Enter hex (e.g. 41 42 43)">
+      <button class="convert-btn" onclick="hexToAscii()"><i class="fas fa-sync-alt"></i> Convert</button>
+      <textarea id="asciiOutput" readonly></textarea>
+      <div class="box-actions">
+        <button class="copy-btn" onclick="copyToClipboard('asciiOutput')"><i class="fas fa-copy"></i> Copy</button>
+        <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
+      </div>
+    </div>
+
+    <!-- Plain Text to Hex -->
+    <div class="box">
+      <label>Plain Text to Hex:</label>
+      <input type="text" id="asciiInput" placeholder="Enter plain text or JSON">
+      <button class="convert-btn" onclick="asciiToHex()"><i class="fas fa-sync-alt"></i> Convert</button>
+      <textarea id="asciiHexOutput" readonly></textarea>
+      <div class="box-actions">
+        <button class="copy-btn" onclick="copyToClipboard('asciiHexOutput')"><i class="fas fa-copy"></i> Copy</button>
+        <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
+      </div>
+    </div>
+
+    <!-- ASCII to Hex -->
+    <div class="box">
+      <label>ASCII to Hex:</label>
+      <input type="text" id="asciiSpacedInput" placeholder="Enter ASCII text">
+      <button class="convert-btn" onclick="asciiToSpacedHex()"><i class="fas fa-sync-alt"></i> Convert</button>
+      <textarea id="asciiSpacedHexOutput" readonly></textarea>
+      <div class="box-actions">
+        <button class="copy-btn" onclick="copyToClipboard('asciiSpacedHexOutput')"><i class="fas fa-copy"></i> Copy</button>
+        <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Clear All Button -->
+  <button class="clear-btn" onclick="clearAll()"><i class="fas fa-eraser"></i> Clear All</button>
+
+  <script>
+    function convertToHex() {
+      const decimal = parseInt(document.getElementById("decimalInput").value);
+      document.getElementById("hexOutput").value = isNaN(decimal) ? "Invalid number" : decimal.toString(16).toUpperCase();
+    }
+
+    function convertToDecimal() {
+      const hex = document.getElementById("hexToDecimalInput").value;
+      const decimal = parseInt(hex, 16);
+      document.getElementById("decimalOutput").value = isNaN(decimal) ? "Invalid hex" : decimal;
+    }
+
+    function asciiToHex() {
+      const plainText = document.getElementById("asciiInput").value;
+      const hex = Array.from(new TextEncoder().encode(plainText), byte =>
+        byte.toString(16).padStart(2, '0')
+      ).join('').toUpperCase();
+      document.getElementById("asciiHexOutput").value = hex;
+    }
+
+    function asciiToSpacedHex() {
+      const ascii = document.getElementById("asciiSpacedInput").value;
+      const hex = Array.from(new TextEncoder().encode(ascii), byte =>
+        byte.toString(16).padStart(2, '0')
+      ).join(' ').toUpperCase();
+      document.getElementById("asciiSpacedHexOutput").value = hex;
+    }
+
+    function hexToAscii() {
+      const hex = document.getElementById("hexAsciiInput").value.replace(/\s+/g, '');
+      let ascii = '';
+      for (let i = 0; i < hex.length; i += 2) {
+        const code = parseInt(hex.substr(i, 2), 16);
+        if (!isNaN(code)) {
+          ascii += String.fromCharCode(code);
+        }
+      }
+      document.getElementById("asciiOutput").value = ascii;
+    }
+
+    function copyToClipboard(id) {
+      const textarea = document.getElementById(id);
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      alert("Copied: " + textarea.value);
+    }
+
+    function cleanBox(button) {
+      button.closest(".box").querySelectorAll("input, textarea").forEach(field => field.value = '');
+    }
+
+    function clearAll() {
+      document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+    }
+  </script>
+
+</body>
+</html>
