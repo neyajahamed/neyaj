@@ -41,7 +41,6 @@
       background: var(--box-color);
       padding: 20px;
       border-radius: 12px;
-      border-radius: 12; black
       box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
       transition: transform 0.3s ease;
     }
@@ -182,6 +181,18 @@
       </div>
     </div>
 
+    <!-- Hex to Plain Text -->
+    <div class="box">
+      <label>Hex to Plain Text:</label>
+      <textarea id="hexPlainTextInput" placeholder="Enter UTF-8 hex (e.g. 48656C6C6F)"></textarea>
+      <button class="convert-btn" onclick="hexToPlainText()"><i class="fas fa-sync-alt"></i> Convert</button>
+      <textarea id="hexPlainTextOutput" placeholder="Plain text" readonly></textarea>
+      <div class="box-actions">
+        <button class="copy-btn" onclick="copyToClipboard('hexPlainTextOutput')"><i class="fas fa-copy"></i> Copy</button>
+        <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
+      </div>
+    </div>
+
     <!-- ASCII to Hex -->
     <div class="box">
       <label>ASCII to Hex:</label>
@@ -190,6 +201,30 @@
       <textarea id="asciiSpacedHexOutput" readonly></textarea>
       <div class="box-actions">
         <button class="copy-btn" onclick="copyToClipboard('asciiSpacedHexOutput')"><i class="fas fa-copy"></i> Copy</button>
+        <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
+      </div>
+    </div>
+
+    <!-- Plain Text to ASCII Codes -->
+    <div class="box">
+      <label>Plain Text to ASCII Codes:</label>
+      <textarea id="plainTextAsciiInput" placeholder="Enter plain text"></textarea>
+      <button class="convert-btn" onclick="plainTextToAscii()"><i class="fas fa-sync-alt"></i> Convert</button>
+      <textarea id="plainTextAsciiOutput" placeholder="ASCII codes (decimal)" readonly></textarea>
+      <div class="box-actions">
+        <button class="copy-btn" onclick="copyToClipboard('plainTextAsciiOutput')"><i class="fas fa-copy"></i> Copy</button>
+        <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
+      </div>
+    </div>
+
+    <!-- ASCII Codes to Plain Text -->
+    <div class="box">
+      <label>ASCII Codes to Plain Text:</label>
+      <textarea id="asciiCodesInput" placeholder="Enter ASCII codes (e.g. 72 105 33)"></textarea>
+      <button class="convert-btn" onclick="asciiCodesToPlainText()"><i class="fas fa-sync-alt"></i> Convert</button>
+      <textarea id="asciiCodesOutput" placeholder="Plain text" readonly></textarea>
+      <div class="box-actions">
+        <button class="copy-btn" onclick="copyToClipboard('asciiCodesOutput')"><i class="fas fa-copy"></i> Copy</button>
         <button class="box-clean-btn" onclick="cleanBox(this)"><i class="fas fa-eraser"></i> Clean</button>
       </div>
     </div>
@@ -219,12 +254,66 @@
       document.getElementById("asciiHexOutput").value = hex;
     }
 
+    function hexToPlainText() {
+      const input = document.getElementById("hexPlainTextInput").value;
+      const output = document.getElementById("hexPlainTextOutput");
+      const hex = input.replace(/[\s,]+/g, '');
+
+      if (!hex) {
+        output.value = '';
+        return;
+      }
+
+      if (!/^[0-9a-f]+$/i.test(hex) || hex.length % 2 !== 0) {
+        output.value = "Invalid hex (enter complete byte pairs)";
+        return;
+      }
+
+      const bytes = [];
+      for (let i = 0; i < hex.length; i += 2) {
+        bytes.push(parseInt(hex.slice(i, i + 2), 16));
+      }
+
+      try {
+        output.value = new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(bytes));
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        output.value = "Invalid UTF-8 hex data";
+      }
+    }
+
     function asciiToSpacedHex() {
       const ascii = document.getElementById("asciiSpacedInput").value;
       const hex = Array.from(new TextEncoder().encode(ascii), byte =>
         byte.toString(16).padStart(2, '0')
       ).join(' ').toUpperCase();
       document.getElementById("asciiSpacedHexOutput").value = hex;
+    }
+
+    function plainTextToAscii() {
+      const text = document.getElementById("plainTextAsciiInput").value;
+      const codes = Array.from(text, character => character.codePointAt(0));
+      const output = document.getElementById("plainTextAsciiOutput");
+
+      output.value = codes.some(code => code > 127)
+        ? "Input contains non-ASCII characters"
+        : codes.join(' ');
+    }
+
+    function asciiCodesToPlainText() {
+      const input = document.getElementById("asciiCodesInput").value.trim();
+      const output = document.getElementById("asciiCodesOutput");
+
+      if (!input) {
+        output.value = '';
+        return;
+      }
+
+      const tokens = input.split(/[,\s]+/);
+      const codes = tokens.map(token => /^\d+$/.test(token) ? Number(token) : NaN);
+      output.value = codes.some(code => !Number.isInteger(code) || code < 0 || code > 127)
+        ? "Invalid ASCII codes (enter whole numbers from 0 to 127)"
+        : String.fromCharCode(...codes);
     }
 
     function hexToAscii() {
