@@ -332,6 +332,9 @@
         <button class="tool-tab" type="button" data-target="panel-warranty" data-file="Warranty status.html">
           <span class="tab-index">10</span><span class="tab-name">Warranty Status</span>
         </button>
+        <button class="tool-tab" type="button" data-target="panel-hex-converter" data-file="HEX  Converter.html">
+          <span class="tab-index">11</span><span class="tab-name">HEX Converter</span>
+        </button>
       </nav>
     </aside>
 
@@ -349,7 +352,7 @@
         <iframe title="Command Finder" data-embedded="finder"></iframe>
       </section>
       <section class="frame-panel" id="panel-formatter">
-        <iframe title="Command Formatter" data-embedded="formatter"></iframe>
+        <iframe title="Command Formatter" data-file="Command formater.html"></iframe>
       </section>
       <section class="frame-panel" id="panel-convence">
         <iframe title="Convence" data-embedded="convence"></iframe>
@@ -365,6 +368,9 @@
       </section>
       <section class="frame-panel" id="panel-warranty">
         <iframe title="Warranty Status" data-embedded="warranty"></iframe>
+      </section>
+      <section class="frame-panel" id="panel-hex-converter">
+        <iframe title="HEX Converter" data-file="HEX  Converter.html"></iframe>
       </section>
     </main>
   </div>
@@ -410,10 +416,14 @@
     }
 
     function loadEmbeddedFrame(frame) {
+      if (frame.dataset.file) {
+        frame.src = frame.dataset.file;
+        return;
+      }
       frame.srcdoc = decodeEmbedded(frame.dataset.embedded);
     }
 
-    document.querySelectorAll("iframe[data-embedded]").forEach(loadEmbeddedFrame);
+    document.querySelectorAll("iframe[data-embedded], iframe[data-file]").forEach(loadEmbeddedFrame);
     if (!sessionStorage.getItem("unifiedToolsAuthenticated")) {
       loginFrame.srcdoc = decodeEmbedded("pdf");
     }
@@ -438,6 +448,7 @@
       lock: "panel-lock",
       finder: "panel-finder",
       formatter: "panel-formatter",
+      hexConverter: "panel-hex-converter",
       convence: "panel-convence",
       cld: "panel-cld",
       repair: "panel-repair",
@@ -476,6 +487,10 @@
 
     document.getElementById("openOriginal").addEventListener("click", () => {
       const frame = document.getElementById(activeTab.dataset.target).querySelector("iframe");
+      if (frame.dataset.file) {
+        window.open(frame.dataset.file, "_blank", "noopener");
+        return;
+      }
       const html = decodeEmbedded(frame.dataset.embedded);
       const blob = new Blob([html], { type: "text/html;charset=utf-8" });
       window.open(URL.createObjectURL(blob), "_blank", "noopener");
