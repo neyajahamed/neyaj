@@ -257,6 +257,113 @@ d<!DOCTYPE html>
       cursor: pointer;
     }
 
+    .access-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: grid;
+      place-items: center;
+      overflow-y: auto;
+      padding: 24px;
+      background: rgba(10, 15, 31, 0.97);
+      color: #f7f8fc;
+    }
+
+    .access-gate[hidden] {
+      display: none;
+    }
+
+    .access-card {
+      width: min(680px, 100%);
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid rgba(255, 153, 51, 0.35);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1a2339, #101626);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    .access-kicker {
+      margin-bottom: 8px;
+      color: #ff9933;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .access-card h1 {
+      margin: 0 0 8px;
+      color: #fff;
+      font-size: clamp(24px, 4vw, 32px);
+    }
+
+    .access-card > p {
+      margin: 0 0 24px;
+      color: #c6ccda;
+      line-height: 1.5;
+    }
+
+    .access-form {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+    }
+
+    .access-visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .access-form input {
+      box-sizing: border-box;
+      width: min(320px, 100%);
+      padding: 13px 15px;
+      border: 1px solid #3a4358;
+      border-radius: 9px;
+      background: #0d1321;
+      color: #fff;
+      font: inherit;
+      text-align: center;
+    }
+
+    .access-form input:focus-visible,
+    .access-form button:focus-visible {
+      outline: 3px solid #ff9933;
+      outline-offset: 3px;
+    }
+
+    .access-form button {
+      min-width: 190px;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(100deg, #ff3b76, #ff0d75);
+      box-shadow: 0 8px 20px rgba(255, 13, 117, 0.25);
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .access-form button:hover {
+      filter: brightness(1.08);
+    }
+
+    .access-status {
+      min-height: 20px;
+      margin: 0;
+      color: #ff9aab;
+      font-size: 13px;
+    }
+
     /* Mobile Styles */
     @media only screen and (max-width: 768px) {
       .app-header {
@@ -334,6 +441,20 @@ d<!DOCTYPE html>
 </head>
 
 <body>
+  <div class="access-gate" id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessTitle" aria-describedby="accessDescription">
+    <div class="access-card">
+      <div class="access-kicker">Command Finder</div>
+      <h1 id="accessTitle">System Access</h1>
+      <p id="accessDescription">Enter the password to access the dashboard.</p>
+      <form class="access-form" id="accessForm">
+        <label class="access-visually-hidden" for="accessPassword">Password</label>
+        <input id="accessPassword" type="password" autocomplete="current-password" placeholder="Enter Password..." required autofocus>
+        <button type="submit">Access Dashboard</button>
+        <p class="access-status" id="accessStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+  <div id="protectedContent" aria-hidden="true" inert>
   <header class="app-header">
     <div class="brand-lockup">
       <img class="brand-logo" src="assets/command-finder-india-mark.svg?v=tricolour-ring" alt="Indian flag inside a thick tricolour ring">
@@ -434,6 +555,7 @@ d<!DOCTYPE html>
     </div>
 
     <button class="download-btn" id="pdfDownloadBtn" style="display:none;" onclick="downloadPDF()">Download PDF</button>
+  </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -3119,6 +3241,47 @@ d<!DOCTYPE html>
         alert("No table to download.");
       }
     }
+  </script>
+  <script>
+    const ACCESS_PASSWORD_SHA256 = 'bff13208584a607842b521e93227581c785518eb507d81068a66a0ebaa09f1e5';
+    const accessGate = document.getElementById('accessGate');
+    const accessForm = document.getElementById('accessForm');
+    const accessPassword = document.getElementById('accessPassword');
+    const accessStatus = document.getElementById('accessStatus');
+    const protectedContent = document.getElementById('protectedContent');
+
+    accessForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      accessStatus.textContent = '';
+
+      if (!window.crypto || !window.crypto.subtle) {
+        accessStatus.textContent = 'Password check is unavailable in this browser.';
+        return;
+      }
+
+      let digest;
+      try {
+        digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(accessPassword.value));
+      } catch (error) {
+        console.error('Password check failed:', error);
+        accessStatus.textContent = 'Could not verify the password. Please try again.';
+        return;
+      }
+
+      const passwordHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      if (passwordHash !== ACCESS_PASSWORD_SHA256) {
+        accessStatus.textContent = 'Incorrect password. Please try again.';
+        accessPassword.value = '';
+        accessPassword.focus();
+        return;
+      }
+
+      protectedContent.removeAttribute('aria-hidden');
+      protectedContent.removeAttribute('inert');
+      accessPassword.value = '';
+      accessGate.hidden = true;
+      document.getElementById('lumens').focus();
+    });
   </script>
 </body>
 
