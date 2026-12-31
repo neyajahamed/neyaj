@@ -1,4 +1,4 @@
-d<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -143,6 +143,34 @@ d<!DOCTYPE html>
       box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
     }
 
+    .login-quote {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 20px auto 0;
+      padding: clamp(16px, 2.5vw, 24px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(35, 44, 69, 0.62), transparent 68%), #0e1322;
+      box-shadow: 0 12px 28px rgba(8, 12, 24, 0.24);
+      color: #d3d8e3;
+    }
+
+    .login-quote h2 {
+      margin: 0 0 12px;
+      color: #ff8038;
+      font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
+      font-size: clamp(25px, 3.8vw, 36px);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .login-quote blockquote {
+      margin: 0;
+      font-size: clamp(15px, 1.8vw, 18px);
+      font-style: italic;
+      line-height: 1.75;
+    }
+
     .navbar {
       display: flex;
       flex-wrap: wrap;
@@ -274,8 +302,9 @@ d<!DOCTYPE html>
     }
 
     .access-card {
-      width: min(680px, 100%);
-      padding: clamp(24px, 5vw, 48px);
+      box-sizing: border-box;
+      width: min(760px, 100%);
+      padding: clamp(20px, 4vw, 38px);
       border: 1px solid rgba(255, 153, 51, 0.35);
       border-radius: 18px;
       background: linear-gradient(145deg, #1a2339, #101626);
@@ -416,6 +445,11 @@ d<!DOCTYPE html>
         border-radius: 8px;
       }
 
+      .login-quote {
+        margin-top: 16px;
+        padding: 18px 12px;
+      }
+
       .navbar {
         display: grid;
         grid-template-columns: 1fr;
@@ -452,6 +486,16 @@ d<!DOCTYPE html>
         <button type="submit">Access Dashboard</button>
         <p class="access-status" id="accessStatus" role="status" aria-live="polite"></p>
       </form>
+
+      <section class="login-quote" lang="hi" aria-labelledby="trustWarningTitle">
+        <h2 id="trustWarningTitle">किसी पर भरोसा न करना</h2>
+        <blockquote>
+          Neyaj Bhai इस जहाँ में लोग के चेहरे पर नकाब aur बातों में मिठास रखते हैं, अजीब लोग हैं, अपने पास मतलब की आस रखते हैं।
+          जब तक काम है, तब तक गले लगाते हैं, काम निकल जाए तो रास्ते में भी नज़रें चुराते हैं। ये वो दौर है जहाँ सच्चे जज़्बात बिकाऊ हैं,
+          यहाँ हर रिश्ता, हर दोस्ती फायदे की छांव है। सावधान रहना इस भीड़ में हर कोई अपना नहीं, मतलब की इस दुनिया में,
+          वफ़ादारी बस एक सपना hai। Neyaj Bhai
+        </blockquote>
+      </section>
     </div>
   </div>
   <div id="protectedContent" aria-hidden="true" inert>
@@ -555,6 +599,7 @@ d<!DOCTYPE html>
     </div>
 
     <button class="download-btn" id="pdfDownloadBtn" style="display:none;" onclick="downloadPDF()">Download PDF</button>
+
   </div>
   </div>
 
