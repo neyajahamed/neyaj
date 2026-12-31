@@ -306,6 +306,7 @@ d<!DOCTYPE html>
         <option value="">--Select Other Model--</option>
         <option value="DAP-0808-DSP">DAP-0808-DSP</option>
         <option value="DAP-0404-DSP">DAP-0404-DSP</option>
+        <option value="Apmlimic 4x4 DSP">Apmlimic 4x4 DSP</option>
 
         <option value="Samsung-QM-72C">Samsung-QM-72C</option>
         <option value="Sony BRAVIA FW-43BZ30L">Sony BRAVIA FW-43BZ30L</option>
@@ -2684,6 +2685,54 @@ d<!DOCTYPE html>
             <tr><td>Power On</td><td>${createCommandCell('N/A')}</td><td></td></tr>
             <tr><td>Power Off</td><td>${createCommandCell('N/A')}</td><td></td></tr>
             <!-- More rows can be added here -->
+        </table>`;
+      } else if (val === 'Apmlimic 4x4 DSP') {
+        html = `
+        <h2>Apmlimic 4x4 DSP<br>UDP PORT NO 5062</h2>
+        <table>
+            <tr>
+                <th>Function</th>
+                <th>Command</th>
+                <th>Remark</th>
+            </tr>
+            <tr><td colspan="3" style="background-color: yellow; font-size: 18px; font-weight: bold;">Input</td></tr>
+            <tr><td>Ch-1 Mute</td><td>${createCommandCell('A5AB023101010035')}</td><td></td></tr>
+            <tr><td>Ch-1 Un Mute</td><td>${createCommandCell('A5AB023201010036')}</td><td></td></tr>
+            <tr><td>CH-1 VOL+</td><td>${createCommandCell('A5AB023301010A41')}</td><td></td></tr>
+            <tr><td>CH-1 Vol-</td><td>${createCommandCell('A5AB023401010A42')}</td><td></td></tr>
+            <tr><td>Ch-2 Mute</td><td>${createCommandCell('A5AB023102020035')}</td><td></td></tr>
+            <tr><td>Ch-2 Unmute</td><td>${createCommandCell('A5AB023202020038')}</td><td></td></tr>
+            <tr><td>CH-2 VOL+</td><td>${createCommandCell('A5AB023302020A44')}</td><td></td></tr>
+            <tr><td>CH-2 VOL-</td><td>${createCommandCell('A5AB023402020A44')}</td><td></td></tr>
+            <tr><td>CH-3 Mute</td><td>${createCommandCell('A5AB023103030039')}</td><td></td></tr>
+            <tr><td>CH-3 Un Mute</td><td>${createCommandCell('A5AB02320303003A')}</td><td></td></tr>
+            <tr><td>CH-3 Vol+</td><td>${createCommandCell('A5AB023303030A45')}</td><td></td></tr>
+            <tr><td>CH-3 Vol-</td><td>${createCommandCell('A5AB023403030A46')}</td><td></td></tr>
+            <tr><td>CH-4 Mute</td><td>${createCommandCell('A5AB02310404003B')}</td><td></td></tr>
+            <tr><td>CH-4 Unmute</td><td>${createCommandCell('A5AB02320404003C')}</td><td></td></tr>
+            <tr><td>CH-4 Vol+</td><td>${createCommandCell('A5AB023304040A47')}</td><td></td></tr>
+            <tr><td>CH-4 Vol-</td><td>${createCommandCell('A5AB023404040A48')}</td><td></td></tr>
+            <tr><td colspan="3" style="background-color: yellow; font-size: 18px; font-weight: bold;">Output</td></tr>
+            <tr><td>CH-1 Mute</td><td>${createCommandCell('A5AB033101010036')}</td><td></td></tr>
+            <tr><td>CH-1 Unmute</td><td>${createCommandCell('A5AB033201010037')}</td><td></td></tr>
+            <tr><td>CH-1 Vol+</td><td>${createCommandCell('A5AB033301010A42')}</td><td></td></tr>
+            <tr><td>CH-1 Vol-</td><td>${createCommandCell('A5AB034001010A43')}</td><td></td></tr>
+            <tr><td>CH-2 Mute</td><td>${createCommandCell('A5AB033102020038')}</td><td></td></tr>
+            <tr><td>CH-2 Unmute</td><td>${createCommandCell('A5AB032202020039')}</td><td></td></tr>
+            <tr><td>CH-2 Vol+</td><td>${createCommandCell('A5AB033302020A44')}</td><td></td></tr>
+            <tr><td>CH-2 Vol-</td><td>${createCommandCell('A5AB034002020A45')}</td><td></td></tr>
+            <tr><td>CH-3 Mute</td><td>${createCommandCell('A5AB03310303003A')}</td><td></td></tr>
+            <tr><td>CH-3 Unmute</td><td>${createCommandCell('A5AB03230303003B')}</td><td></td></tr>
+            <tr><td>CH-3 Vol+</td><td>${createCommandCell('A5AB033303030A46')}</td><td></td></tr>
+            <tr><td>CH-3 Vol-</td><td>${createCommandCell('A5AB034303030A47')}</td><td></td></tr>
+            <tr><td>CH-4 Mute</td><td>${createCommandCell('A5AB03310404003C')}</td><td></td></tr>
+            <tr><td>CH-4 Unmute</td><td>${createCommandCell('A5AB03220404003D')}</td><td></td></tr>
+            <tr><td>CH-4 Vol+</td><td>${createCommandCell('A5AB033304040A48')}</td><td></td></tr>
+            <tr><td>CH-4 Vol-</td><td>${createCommandCell('A5AB034004040A49')}</td><td></td></tr>
+            <tr><td>Preset-1 (sense)</td><td>${createCommandCell('A5AB013001010033')}</td><td></td></tr>
+            <tr><td>Preset-2</td><td>${createCommandCell('A5AB013001020034')}</td><td></td></tr>
+            <tr><td>Preset-3</td><td>${createCommandCell('A5AB013001030035')}</td><td></td></tr>
+            <tr><td>Preset-4</td><td>${createCommandCell('A5AB013001040036')}</td><td></td></tr>
         </table>`;
       }
       else if (val === 'Samsung-QM-72C') {
