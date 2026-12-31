@@ -41,36 +41,22 @@ d<!DOCTYPE html>
     .brand-mark {
       display: grid;
       place-items: center;
-      width: 46px;
+      min-width: 46px;
       height: 46px;
       border-radius: 12px;
+      padding: 0 12px;
       color: #fff;
       background: linear-gradient(135deg, #250c80, #5b3fd1);
       box-shadow: 0 8px 18px rgba(37, 12, 128, 0.22);
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .brand-copy {
-      line-height: 1.12;
-    }
-
-    .brand-copy strong {
-      display: block;
-      color: #250c80;
-      font-size: 17px;
-      letter-spacing: 0.2px;
-    }
-
-    .brand-copy span {
-      display: block;
-      margin-top: 4px;
-      color: #6b7280;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+    }
+
+    .brand-flag {
+      font-size: 32px;
+      line-height: 1;
     }
 
     .app-title {
@@ -245,16 +231,14 @@ d<!DOCTYPE html>
       }
 
       .brand-mark {
-        width: 42px;
-        height: 42px;
-      }
-
-      .brand-copy strong {
-        font-size: 14px;
-      }
-
-      .brand-copy span {
+        min-width: 0;
+        height: 38px;
+        padding: 0 9px;
         font-size: 9px;
+      }
+
+      .brand-flag {
+        font-size: 27px;
       }
 
       .app-title {
@@ -303,12 +287,9 @@ d<!DOCTYPE html>
 
 <body>
   <header class="app-header">
-    <div class="brand-lockup" aria-label="Lumens Command Tools">
-      <div class="brand-mark">LC</div>
-      <div class="brand-copy">
-        <strong>LUMENS</strong>
-        <span>Command Tools</span>
-      </div>
+    <div class="brand-lockup">
+      <div class="brand-mark">COMMANDS TOOL</div>
+      <span class="brand-flag" role="img" aria-label="Indian flag">🇮🇳</span>
     </div>
 
     <div class="app-title">
