@@ -9,14 +9,18 @@
     <filter id="shadow" x="20" y="12" width="240" height="240" color-interpolation-filters="sRGB">
       <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#18234a" flood-opacity=".14" />
     </filter>
+    <linearGradient id="flagText" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff9933" />
+      <stop offset="50%" stop-color="#fff" />
+      <stop offset="100%" stop-color="#138808" />
+    </linearGradient>
+    <path id="orbitPath" d="M140 27A100 100 0 0 1 140 227A100 100 0 0 1 140 27" />
   </defs>
   <style>
     @keyframes revolve { to { transform: rotate(360deg); } }
-    @keyframes counter-revolve { to { transform: rotate(-360deg); } }
     .orbit { transform-origin: 140px 127px; animation: revolve 16s linear infinite; }
-    .orbit-label { transform-origin: 140px 27px; animation: counter-revolve 16s linear infinite; }
     @media (prefers-reduced-motion: reduce) {
-      .orbit, .orbit-label { animation: none; }
+      .orbit { animation: none; }
     }
   </style>
 
@@ -29,10 +33,9 @@
   <image href="ashoka-lion-emblem.png" x="102" y="48" width="76" height="112" preserveAspectRatio="xMidYMid meet" />
 
   <g class="orbit">
-    <g class="orbit-label">
-      <rect x="112" y="15" width="56" height="24" rx="12" fill="#250c80" />
-      <text x="140" y="32" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" text-anchor="middle">भारत</text>
-    </g>
+    <text fill="url(#flagText)" stroke="#17305c" stroke-opacity=".65" stroke-width=".7" paint-order="stroke fill" font-family="Noto Sans Devanagari, Nirmala UI, Mangal, sans-serif" font-size="19" font-weight="800" letter-spacing=".5">
+      <textPath href="#orbitPath" startOffset="0%">भारत</textPath>
+    </text>
   </g>
 
   <g aria-label="Indian national flag">
