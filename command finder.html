@@ -9,14 +9,13 @@ d<!DOCTYPE html>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="command-finder.webmanifest" />
-  <link rel="apple-touch-icon" href="univeso-logo.png" />
   <title>Command Finder</title>
   <style>
     body {
       font-family: Arial, sans-serif;
       margin: 0;
       padding: 0;
-      background-color: #e9e2e2;
+      background: linear-gradient(135deg, #f3f5fb 0%, #e9eef8 100%);
       color: #1d2433;
     }
 
@@ -25,15 +24,53 @@ d<!DOCTYPE html>
       justify-content: space-between;
       align-items: center;
       gap: 24px;
-      padding: 16px 24px;
+      min-height: 92px;
+      padding: 14px 24px;
       background: #fff;
-      border-bottom: 1px solid #d8dce5;
+      border-bottom: 3px solid #250c80;
+      box-shadow: 0 4px 18px rgba(37, 12, 128, 0.08);
     }
 
-    .app-logo {
-      width: min(260px, 28vw);
-      height: auto;
-      object-fit: contain;
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      min-width: 250px;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(135deg, #250c80, #5b3fd1);
+      box-shadow: 0 8px 18px rgba(37, 12, 128, 0.22);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-copy {
+      line-height: 1.12;
+    }
+
+    .brand-copy strong {
+      display: block;
+      color: #250c80;
+      font-size: 17px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-copy span {
+      display: block;
+      margin-top: 4px;
+      color: #6b7280;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
     }
 
     .app-title {
@@ -42,6 +79,16 @@ d<!DOCTYPE html>
       font-size: clamp(20px, 3vw, 30px);
       font-weight: bold;
       color: #250c80;
+      letter-spacing: 0.2px;
+    }
+
+    .app-title span {
+      display: block;
+      margin-top: 3px;
+      color: #777;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
     }
 
     .app-contact {
@@ -50,6 +97,10 @@ d<!DOCTYPE html>
       font-size: 13px;
       line-height: 1.45;
       color: #333;
+    }
+
+    .app-contact strong {
+      color: #250c80;
     }
 
     .content {
@@ -180,19 +231,36 @@ d<!DOCTYPE html>
     /* Mobile Styles */
     @media only screen and (max-width: 768px) {
       .app-header {
-        align-items: flex-start;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
         flex-wrap: wrap;
         gap: 12px;
-        padding: 12px;
+        padding: 14px 12px;
+        min-height: 82px;
       }
 
-      .app-logo {
-        width: 110px;
+      .brand-lockup {
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+      }
+
+      .brand-copy strong {
+        font-size: 14px;
+      }
+
+      .brand-copy span {
+        font-size: 9px;
       }
 
       .app-title {
-        min-width: 160px;
-        font-size: 21px;
+        min-width: 0;
+        text-align: right;
+        font-size: 19px;
       }
 
       .app-contact {
@@ -235,13 +303,17 @@ d<!DOCTYPE html>
 
 <body>
   <header class="app-header">
-
-    <img class="app-logo" src="univeso-logo.png" alt="Lumens Command Finder logo">
-
+    <div class="brand-lockup" aria-label="Lumens Command Tools">
+      <div class="brand-mark">LC</div>
+      <div class="brand-copy">
+        <strong>LUMENS</strong>
+        <span>Command Tools</span>
+      </div>
+    </div>
 
     <div class="app-title">
-      Command Finder<br>
-      <span style="font-size: 12px; font-weight: normal; color: #666;">Design by Neyaj</span>
+      Command Finder
+      <span>Professional Tool by MD Neyaj</span>
     </div>
 
 
