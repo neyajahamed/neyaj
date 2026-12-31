@@ -241,10 +241,15 @@ d<!DOCTYPE html>
 
     <div class="app-title">
       Command Finder<br>
-      
+      <span style="font-size: 12px; font-weight: normal; color: #666;">Design by Neyaj</span>
     </div>
 
 
+    <div class="app-contact">
+      <strong>Any help Contact us<br>Name:</strong> MD Neyaj<br>
+      <strong>Mobile:</strong> 9069889774<br>
+      <strong>Email:</strong> Neyaj.pmkvy@gmail.com
+    </div>
   </header>
 
 
@@ -2261,6 +2266,8 @@ d<!DOCTYPE html>
 
             <tr><td>Power On</td><td>${createCommandCell('N/A')}</td><td></td></tr>
             <tr><td>Power Off</td><td>${createCommandCell('N/A')}</td><td></td></tr>
+            <tr><td>Telnet User name </td><td>${createCommandCell('admin')}</td><td>for loging in herclus</td></tr>
+            <tr><td>Telnet Password</td><td>admin</td><td>for lging in herclus </td></tr>
              <tr><td>Telnet Password Off </td><td>${createCommandCell('set telnet login OFF')}</td><td>User Authuntication Off For Party Control</td></tr>
              <tr><td>Telnet Password ON </td><td>${createCommandCell('set telnet login ON')}</td><td>User Authuntication On For Securaty</td></tr>
             <tr><td>Output</td><td>${createCommandCell('set out N1 route N2')}</td><td>Route the specified input to the specified output.
@@ -2770,6 +2777,8 @@ d<!DOCTYPE html>
                 <th style="text-align: center; font-weight: bold; font-size: 25px; color: black; background-color: orrangewhite;">Description</th>
                  <img src="BXB look At Me.png" alt="BXB look At Me" width="1400" height="auto" style="max-height: 600px;">
             </tr>
+            <tr><td>Password</td><td img.src = >${createCommandCell('CheckPSW,00000$0d$0a')}</td><td></td></tr>
+            <tr><td>User name </td><td>${createCommandCell('admin$0d$0a')}</td><td></td></tr>
 
              <tr><td>Mode</td><td>${createCommandCell('Setmode,Mode,1$0d$0a')}</td><td>1 = Chairman Mode <br> 2= Normal <br>3= FiFo Mode <br> 4= Over Ride Mode</td></tr>
               <tr><td>Vol UNMute</td><td>${createCommandCell('N/A')}</td><td>>TCP-IP Port NO:6667<br>Serial Port No 9600<br>Our R&D Has Chackedit.<br>IT seems that you Need to Use Hex to to send command .<br> Also,Here the code to change to chairman mode <br>
@@ -2840,6 +2849,8 @@ d<!DOCTYPE html>
             </tr>
             <tr><td>Serial Port No </td><td>${createCommandCell('115200')}</td><td></td></tr>
             
+            tr><td>Usen Id  </td><td>${createCommandCell('Admin')}</td><td></td></tr>
+            <tr><td>Password  </td><td>${createCommandCell('admin')}</td><td></td></tr>
             <tr><td>Power On </td><td>${createCommandCell('s power 1!')}</td><td></td></tr>
             <tr><td>Power off </td><td>${createCommandCell('s power 0!')}</td><td></td></tr>
             <tr><td>Help  </td><td>${createCommandCell('help!')}</td><td>list for all command</td></tr>
