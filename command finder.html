@@ -21,10 +21,10 @@ d<!DOCTYPE html>
 
     .app-header {
       display: grid;
-      grid-template-columns: minmax(140px, 210px) minmax(0, 1fr) minmax(220px, 260px);
+      grid-template-columns: minmax(160px, 230px) minmax(0, 1fr) minmax(220px, 260px);
       align-items: center;
       gap: clamp(16px, 3vw, 42px);
-      min-height: 218px;
+      min-height: 238px;
       padding: 16px clamp(18px, 4vw, 54px);
       background: linear-gradient(115deg, #f3f5ff 0%, #fff 47%, #fff8ef 100%);
       border-bottom: 3px solid #250c80;
@@ -32,6 +32,7 @@ d<!DOCTYPE html>
     }
 
     .brand-lockup {
+      position: relative;
       display: grid;
       place-items: center;
       min-width: 0;
@@ -40,10 +41,19 @@ d<!DOCTYPE html>
 
     .brand-logo {
       display: block;
-      width: min(100%, 170px);
-      height: 190px;
+      width: min(100%, 210px);
+      height: 210px;
       object-fit: contain;
-      filter: drop-shadow(0 10px 15px rgba(26, 34, 64, 0.18));
+    }
+
+    .brand-lion {
+      position: absolute;
+      top: 23%;
+      left: 50%;
+      width: 27%;
+      height: 31%;
+      object-fit: contain;
+      transform: translateX(-50%);
     }
 
     .app-title {
@@ -228,7 +238,7 @@ d<!DOCTYPE html>
     @media only screen and (max-width: 768px) {
       .app-header {
         display: grid;
-        grid-template-columns: 92px minmax(0, 1fr);
+        grid-template-columns: 100px minmax(0, 1fr);
         align-items: center;
         gap: 8px 14px;
         padding: 12px 14px;
@@ -240,8 +250,12 @@ d<!DOCTYPE html>
       }
 
       .brand-logo {
-        width: 88px;
-        height: 120px;
+        width: 98px;
+        height: 110px;
+      }
+
+      .brand-lion {
+        top: 21%;
       }
 
       .app-title {
@@ -296,7 +310,8 @@ d<!DOCTYPE html>
 <body>
   <header class="app-header">
     <div class="brand-lockup">
-      <img class="brand-logo" src="assets/command-finder-india-mark.png" alt="Tricolour flame with Ashoka Chakra and the Lion Capital of Ashoka">
+      <img class="brand-logo" src="assets/command-finder-india-mark.svg" alt="Indian flag framed by tricolour curves">
+      <img class="brand-lion" src="assets/ashoka-lion-emblem.png" alt="Ashoka Lion Capital">
     </div>
 
     <div class="app-title">
