@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" role="img" aria-labelledby="title description">
   <title id="title">Commands Tool India mark</title>
-  <desc id="description">Ashoka Lion Capital above the Indian flag, framed by saffron and green curves.</desc>
+  <desc id="description">Ashoka Lion Capital above the Indian flag inside a thick saffron, white, and green ring.</desc>
   <defs>
     <linearGradient id="badge" x1="30" y1="30" x2="250" y2="230" gradientUnits="userSpaceOnUse">
       <stop stop-color="#fff" />
@@ -9,34 +9,15 @@
     <filter id="shadow" x="20" y="12" width="240" height="240" color-interpolation-filters="sRGB">
       <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#18234a" flood-opacity=".14" />
     </filter>
-    <linearGradient id="flagText" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ff9933" />
-      <stop offset="50%" stop-color="#fff" />
-      <stop offset="100%" stop-color="#138808" />
-    </linearGradient>
-    <path id="orbitPath" d="M140 27A100 100 0 0 1 140 227A100 100 0 0 1 140 27" />
   </defs>
-  <style>
-    @keyframes revolve { to { transform: rotate(360deg); } }
-    .orbit { transform-origin: 140px 127px; animation: revolve 16s linear infinite; }
-    @media (prefers-reduced-motion: reduce) {
-      .orbit { animation: none; }
-    }
-  </style>
-
-  <path d="M57 77c8-25 28-43 54-49-12 15-15 28-9 40 7 12 20 17 35 18" fill="none" stroke="#f08a24" stroke-linecap="round" stroke-width="8" />
-  <path d="M223 145c-3 28-21 51-47 62 9-17 9-31-1-42-9-11-23-15-39-12" fill="none" stroke="#21834a" stroke-linecap="round" stroke-width="8" />
 
   <circle cx="140" cy="127" r="96" fill="url(#badge)" filter="url(#shadow)" />
-  <circle cx="140" cy="127" r="92" fill="none" stroke="#d8dced" stroke-width="2" />
+  <circle cx="140" cy="127" r="92" fill="none" stroke="#44536f" stroke-width="10" />
+  <path d="M140 35A92 92 0 0 1 219.67 173" fill="none" stroke="#ff9933" stroke-linecap="butt" stroke-width="8" />
+  <path d="M219.67 173A92 92 0 0 1 60.33 173" fill="none" stroke="#fff" stroke-linecap="butt" stroke-width="8" />
+  <path d="M60.33 173A92 92 0 0 1 140 35" fill="none" stroke="#138808" stroke-linecap="butt" stroke-width="8" />
 
   <image href="ashoka-lion-emblem.png" x="102" y="48" width="76" height="112" preserveAspectRatio="xMidYMid meet" />
-
-  <g class="orbit">
-    <text fill="url(#flagText)" stroke="#17305c" stroke-opacity=".65" stroke-width=".7" paint-order="stroke fill" font-family="Noto Sans Devanagari, Nirmala UI, Mangal, sans-serif" font-size="19" font-weight="800" letter-spacing=".5">
-      <textPath href="#orbitPath" startOffset="0%">भारत</textPath>
-    </text>
-  </g>
 
   <g aria-label="Indian national flag">
     <rect x="108" y="168" width="64" height="42" rx="2" fill="#fff" stroke="#d7dbe5" stroke-width="1" />
