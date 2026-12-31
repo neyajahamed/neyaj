@@ -65,7 +65,30 @@ d<!DOCTYPE html>
       letter-spacing: -0.5px;
     }
 
-    .app-title span {
+    .bharat-title {
+      margin-bottom: 4px;
+      font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
+      font-size: clamp(22px, 2.5vw, 30px);
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      line-height: 1.15;
+    }
+
+    .bharat-saffron {
+      color: #ff9933;
+    }
+
+    .bharat-white {
+      color: #fff;
+      -webkit-text-stroke: 0.8px #243966;
+      text-shadow: 0 1px 2px rgba(36, 57, 102, 0.22);
+    }
+
+    .bharat-green {
+      color: #138808;
+    }
+
+    .app-title > span {
       display: block;
       margin-top: 8px;
       color: #687087;
@@ -310,11 +333,14 @@ d<!DOCTYPE html>
 <body>
   <header class="app-header">
     <div class="brand-lockup">
-      <img class="brand-logo" src="assets/command-finder-india-mark.svg?v=curved-tricolour" alt="Indian flag and rotating Bharat text framed by tricolour curves">
+      <img class="brand-logo" src="assets/command-finder-india-mark.svg?v=tricolour-ring" alt="Indian flag inside a thick tricolour ring">
       <img class="brand-lion" src="assets/ashoka-lion-emblem.png" alt="Ashoka Lion Capital">
     </div>
 
     <div class="app-title">
+      <div class="bharat-title" aria-label="भारत">
+        <span class="bharat-saffron">भा</span><span class="bharat-white">र</span><span class="bharat-green">त</span>
+      </div>
       Command Finder
       <span>AV &amp; camera commands, all in one place · By MD Neyaj</span>
     </div>
