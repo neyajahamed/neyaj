@@ -20,92 +20,83 @@ d<!DOCTYPE html>
     }
 
     .app-header {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(140px, 210px) minmax(0, 1fr) minmax(220px, 260px);
       align-items: center;
-      gap: 24px;
-      min-height: 92px;
-      padding: 14px 24px;
-      background: #fff;
+      gap: clamp(16px, 3vw, 42px);
+      min-height: 218px;
+      padding: 16px clamp(18px, 4vw, 54px);
+      background: linear-gradient(115deg, #f3f5ff 0%, #fff 47%, #fff8ef 100%);
       border-bottom: 3px solid #250c80;
-      box-shadow: 0 4px 18px rgba(37, 12, 128, 0.08);
+      box-shadow: 0 8px 26px rgba(37, 12, 128, 0.09);
     }
 
     .brand-lockup {
-      display: flex;
-      align-items: center;
-      min-width: 250px;
-      gap: 10px;
-    }
-
-    .brand-mark {
       display: grid;
       place-items: center;
-      min-width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      padding: 0 12px;
-      color: #fff;
-      background: linear-gradient(135deg, #250c80, #5b3fd1);
-      box-shadow: 0 8px 18px rgba(37, 12, 128, 0.22);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      white-space: nowrap;
+      min-width: 0;
+      justify-self: center;
     }
 
-    .brand-emblem {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      flex: 0 0 auto;
-    }
-
-    .brand-chakra {
+    .brand-logo {
       display: block;
-      width: 30px;
-      height: 30px;
-    }
-
-    .brand-tricolour {
-      display: block;
-      width: 42px;
-      height: 28px;
-      border: 1px solid #e5e7eb;
-      border-radius: 2px;
-      box-shadow: 0 2px 5px rgba(17, 24, 39, 0.14);
+      width: min(100%, 170px);
+      height: 190px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 15px rgba(26, 34, 64, 0.18));
     }
 
     .app-title {
-      flex: 1;
+      min-width: 0;
       text-align: center;
-      font-size: clamp(20px, 3vw, 30px);
+      font-size: clamp(25px, 3.2vw, 38px);
       font-weight: bold;
       color: #250c80;
-      letter-spacing: 0.2px;
+      letter-spacing: -0.5px;
     }
 
     .app-title span {
       display: block;
-      margin-top: 3px;
-      color: #777;
-      font-size: 12px;
+      margin-top: 8px;
+      color: #687087;
+      font-size: 14px;
       font-weight: 500;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.15px;
     }
 
     .app-contact {
-      max-width: 240px;
-      text-align: right;
+      max-width: 260px;
+      justify-self: end;
+      padding: 15px 18px;
+      border: 1px solid rgba(37, 12, 128, 0.11);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 8px 24px rgba(30, 36, 70, 0.07);
+      text-align: left;
       font-size: 13px;
-      line-height: 1.45;
-      color: #333;
+      line-height: 1.7;
+      color: #424a5e;
+    }
+
+    .contact-title {
+      margin-bottom: 4px;
+      color: #250c80;
+      font-size: 14px;
+      font-weight: 700;
     }
 
     .app-contact strong {
       color: #250c80;
+    }
+
+    .app-contact a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-contact a:hover {
+      color: #250c80;
+      text-decoration: underline;
     }
 
     .content {
@@ -237,47 +228,39 @@ d<!DOCTYPE html>
     @media only screen and (max-width: 768px) {
       .app-header {
         display: grid;
-        grid-template-columns: 1fr auto;
+        grid-template-columns: 92px minmax(0, 1fr);
         align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding: 14px 12px;
-        min-height: 82px;
+        gap: 8px 14px;
+        padding: 12px 14px;
+        min-height: 0;
       }
 
       .brand-lockup {
         min-width: 0;
       }
 
-      .brand-mark {
-        min-width: 0;
-        height: 38px;
-        padding: 0 9px;
-        font-size: 9px;
-      }
-
-      .brand-chakra {
-        width: 27px;
-        height: 27px;
-      }
-
-      .brand-tricolour {
-        width: 38px;
-        height: 25px;
+      .brand-logo {
+        width: 88px;
+        height: 120px;
       }
 
       .app-title {
         min-width: 0;
-        text-align: right;
-        font-size: 19px;
+        text-align: left;
+        font-size: clamp(21px, 5vw, 29px);
+      }
+
+      .app-title span {
+        font-size: 12px;
       }
 
       .app-contact {
-        order: 3;
+        grid-column: 1 / -1;
         width: 100%;
         max-width: none;
         text-align: center;
         font-size: 12px;
+        padding: 11px 14px;
       }
 
       .content {
@@ -313,34 +296,19 @@ d<!DOCTYPE html>
 <body>
   <header class="app-header">
     <div class="brand-lockup">
-      <div class="brand-mark">COMMANDS TOOL</div>
-      <div class="brand-emblem" aria-label="Ashoka Chakra above the Indian flag">
-        <svg class="brand-chakra" role="img" aria-label="Ashoka Chakra" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="37" fill="none" stroke="#1b3c91" stroke-width="4"/>
-          <path d="M50 14V86 M59.32 15.23L40.68 84.77 M68 18.82L32 81.18 M75.46 24.54L24.54 75.46 M81.18 32L18.82 68 M84.77 40.68L15.23 59.32 M86 50H14 M84.77 59.32L15.23 40.68 M81.18 68L18.82 32 M75.46 75.46L24.54 24.54 M68 81.18L32 18.82 M59.32 84.77L40.68 15.23" fill="none" stroke="#1b3c91" stroke-width="2.4"/>
-          <circle cx="50" cy="50" r="4" fill="#1b3c91"/>
-        </svg>
-        <svg class="brand-tricolour" role="img" aria-label="Indian national flag" viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
-          <rect width="90" height="20" fill="#FF9933"/>
-          <rect y="20" width="90" height="20" fill="#fff"/>
-          <rect y="40" width="90" height="20" fill="#138808"/>
-          <circle cx="45" cy="30" r="7" fill="none" stroke="#000080" stroke-width="1.5"/>
-          <path d="M45 23V37 M48.5 23.94L41.5 36.06 M51.06 26.5L38.94 33.5 M52 30H38 M51.06 33.5L38.94 26.5 M48.5 36.06L41.5 23.94" fill="none" stroke="#000080" stroke-width="0.8"/>
-          <circle cx="45" cy="30" r="1" fill="#000080"/>
-        </svg>
-      </div>
+      <img class="brand-logo" src="assets/command-finder-india-mark.png" alt="Tricolour flame with Ashoka Chakra and the Lion Capital of Ashoka">
     </div>
 
     <div class="app-title">
       Command Finder
-      <span>Professional Tool by MD Neyaj</span>
+      <span>AV &amp; camera commands, all in one place · By MD Neyaj</span>
     </div>
 
-
     <div class="app-contact">
-      <strong>Any help Contact us<br>Name:</strong> MD Neyaj<br>
-      <strong>Mobile:</strong> 9069889774<br>
-      <strong>Email:</strong> Neyaj.pmkvy@gmail.com
+      <div class="contact-title">Need a hand?</div>
+      <strong>MD Neyaj</strong><br>
+      <a href="tel:9069889774">9069889774</a><br>
+      <a href="mailto:Neyaj.pmkvy@gmail.com">Neyaj.pmkvy@gmail.com</a>
     </div>
   </header>
 
