@@ -139,9 +139,33 @@
         .copy-button:hover {
             background-color: #0056b3;
         }
+        .page-back {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 10001;
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #250c80;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .page-back:hover {
+            background: #16074f;
+        }
+        .page-back:focus-visible {
+            outline: 3px solid #ff9933;
+            outline-offset: 3px;
+        }
     </style>
 </head>
 <body>
+
+    <a class="page-back" href="command%20finder.html" onclick="if (history.length > 1) { history.back(); return false; }" aria-label="Back to Command Finder">← Back</a>
 
     <div class="container">
         <h1>Command Formatter</h1>

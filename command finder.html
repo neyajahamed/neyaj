@@ -41,19 +41,39 @@
 
     .brand-logo {
       display: block;
-      width: min(100%, 120px);
-      height: 120px;
+      width: min(100%, 150px);
+      height: auto;
+      aspect-ratio: 1;
       object-fit: contain;
+      object-position: center;
+      filter: drop-shadow(0 5px 8px rgba(20, 32, 54, 0.16));
+      cursor: pointer;
     }
 
-    .brand-lion {
+    .brand-logo:focus-visible {
+      outline: 3px solid #250c80;
+      outline-offset: 3px;
+    }
+
+    .background-music-player {
+      position: fixed;
+      top: 0;
+      left: -10000px;
+      width: 200px;
+      height: 200px;
+      overflow: hidden;
+    }
+
+    .visually-hidden {
       position: absolute;
-      top: 23%;
-      left: 50%;
-      width: 27%;
-      height: 31%;
-      object-fit: contain;
-      transform: translateX(-50%);
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .app-title {
@@ -70,7 +90,7 @@
       font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif;
       font-size: clamp(20px, 2.2vw, 27px);
       font-weight: 800;
-      letter-spacing: 1.5px;
+      letter-spacing: 0.8px;
       line-height: 1.15;
     }
 
@@ -97,39 +117,104 @@
       letter-spacing: 0.15px;
     }
 
-    .app-contact {
+    .app-actions {
       max-width: 240px;
       justify-self: end;
+      position: relative;
+    }
+
+    .header-tool-menu[hidden] {
+      display: none;
+    }
+
+    .header-tool-menu summary {
       padding: 8px 12px;
-      border: 1px solid rgba(37, 12, 128, 0.11);
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.88);
-      box-shadow: 0 8px 24px rgba(30, 36, 70, 0.07);
-      text-align: left;
-      font-size: 11px;
-      line-height: 1.35;
-      color: #424a5e;
-    }
-
-    .contact-title {
-      margin-bottom: 2px;
-      color: #250c80;
-      font-size: 12px;
+      border: 1px solid #007bff;
+      border-radius: 8px;
+      background: #fff;
+      color: #007bff;
+      cursor: pointer;
+      font: inherit;
       font-weight: 700;
+      list-style: none;
     }
 
-    .app-contact strong {
-      color: #250c80;
+    .header-tool-menu summary::-webkit-details-marker {
+      display: none;
     }
 
-    .app-contact a {
-      color: inherit;
+    .header-tool-menu summary:focus-visible,
+    .header-tool-menu a:focus-visible {
+      outline: 3px solid #ff9933;
+      outline-offset: 3px;
+    }
+
+    .header-tool-menu nav {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 100;
+      display: grid;
+      min-width: 230px;
+      padding: 6px;
+      border: 1px solid rgba(37, 12, 128, 0.25);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-tool-menu a {
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: #1d2433;
       text-decoration: none;
     }
 
-    .app-contact a:hover {
+    .header-tool-menu a:hover {
+      background: #f3f5ff;
+    }
+
+    .menu-contact {
+      display: grid;
+      gap: 3px;
+      margin-top: 5px;
+      padding: 10px 12px 4px;
+      border-top: 1px solid rgba(37, 12, 128, 0.16);
+      color: #424a5e;
+      font-size: 12px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-contact strong {
       color: #250c80;
-      text-decoration: underline;
+    }
+
+    .header-tool-menu .menu-contact a {
+      padding: 0;
+      color: #424a5e;
+    }
+
+    .menu-logout {
+      margin: 6px 6px 4px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 6px;
+      background: #fff0f2;
+      color: #b4233c;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .menu-logout:hover {
+      background: #ffe0e5;
+    }
+
+    .menu-logout:focus-visible {
+      outline: 3px solid #ff9933;
+      outline-offset: 2px;
     }
 
     .content {
@@ -146,12 +231,8 @@
     .login-quote {
       box-sizing: border-box;
       width: 100%;
-      margin: 20px auto 0;
-      padding: clamp(16px, 2.5vw, 24px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      background: radial-gradient(ellipse at 50% 0%, rgba(35, 44, 69, 0.62), transparent 68%), #0e1322;
-      box-shadow: 0 12px 28px rgba(8, 12, 24, 0.24);
+      margin: 0 auto 24px;
+      padding: 12px 0 0;
       color: #d3d8e3;
     }
 
@@ -286,14 +367,14 @@
     }
 
     .access-gate {
-      position: fixed;
-      inset: 0;
+      position: relative;
       z-index: 10000;
       display: grid;
       place-items: center;
-      overflow-y: auto;
-      padding: 24px;
-      background: rgba(10, 15, 31, 0.97);
+      box-sizing: border-box;
+      min-height: calc(100vh - 130px);
+      padding: 20px;
+      background: radial-gradient(circle at 50% 0%, #1a294d 0%, #0a1124 46%, #030611 100%);
       color: #f7f8fc;
     }
 
@@ -305,32 +386,24 @@
       box-sizing: border-box;
       width: min(760px, 100%);
       padding: clamp(20px, 4vw, 38px);
-      border: 1px solid rgba(255, 153, 51, 0.35);
-      border-radius: 18px;
-      background: linear-gradient(145deg, #1a2339, #101626);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 153, 51, 0.26);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #1a2032, #101626);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4), 0 14px 35px rgba(255, 13, 117, 0.12);
       text-align: center;
     }
 
-    .access-kicker {
-      margin-bottom: 8px;
-      color: #ff9933;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
+    .access-panel {
+      padding: clamp(24px, 4vw, 42px) 18px 26px;
+      border: 1px solid rgba(255, 13, 117, 0.48);
+      border-radius: 12px;
+      background: #161f34;
     }
 
     .access-card h1 {
-      margin: 0 0 8px;
+      margin: 0 0 18px;
       color: #fff;
       font-size: clamp(24px, 4vw, 32px);
-    }
-
-    .access-card > p {
-      margin: 0 0 24px;
-      color: #c6ccda;
-      line-height: 1.5;
     }
 
     .access-form {
@@ -409,12 +482,7 @@
       }
 
       .brand-logo {
-        width: 72px;
-        height: 82px;
-      }
-
-      .brand-lion {
-        top: 21%;
+        width: 84px;
       }
 
       .app-title {
@@ -427,16 +495,13 @@
         font-size: 12px;
       }
 
-      .app-contact {
+      .app-actions {
         grid-column: 1 / -1;
         justify-self: stretch;
         width: auto;
         max-width: none;
-        box-sizing: border-box;
-        text-align: center;
-        font-size: 11px;
-        line-height: 1.4;
-        padding: 6px 10px;
+        display: flex;
+        justify-content: center;
       }
 
       .content {
@@ -446,8 +511,7 @@
       }
 
       .login-quote {
-        margin-top: 16px;
-        padding: 18px 12px;
+        margin-bottom: 20px;
       }
 
       .navbar {
@@ -475,18 +539,50 @@
 </head>
 
 <body>
-  <div class="access-gate" id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessTitle" aria-describedby="accessDescription">
-    <div class="access-card">
-      <div class="access-kicker">Command Finder</div>
-      <h1 id="accessTitle">System Access</h1>
-      <p id="accessDescription">Enter the password to access the dashboard.</p>
-      <form class="access-form" id="accessForm">
-        <label class="access-visually-hidden" for="accessPassword">Password</label>
-        <input id="accessPassword" type="password" autocomplete="current-password" placeholder="Enter Password..." required autofocus>
-        <button type="submit">Access Dashboard</button>
-        <p class="access-status" id="accessStatus" role="status" aria-live="polite"></p>
-      </form>
+  <header class="app-header">
+    <div class="brand-lockup">
+      <img
+        class="brand-logo"
+        id="backgroundMusicControl"
+        src="assets/satyamev-jayate-heart-book.png"
+        alt="Ashoka emblem in a heart above an open book, with Satyamev Jayate"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        aria-label="Background music: click once to enable or resume; double-click to stop"
+        title="Click once to enable or resume music; double-click to stop">
+    </div>
 
+    <div class="app-title">
+      <div class="bharat-title" lang="hi" aria-label="मेरा भारत महान है">
+        <span class="bharat-saffron">मेरा </span><span class="bharat-white">भारत </span><span class="bharat-green">महान है</span>
+      </div>
+      Command Finder
+      <span>AV &amp; camera commands, all in one place · By MD Neyaj</span>
+    </div>
+
+    <div class="app-actions">
+      <details class="header-tool-menu" id="headerToolMenu" hidden>
+        <summary>Menu</summary>
+        <nav aria-label="Tool menu">
+          <a href="Command%20formater.html">Command Formatter</a>
+          <a href="HEX%20%20Converter.html">HEX Converter</a>
+          <a href="PDF.html">PDF</a>
+          <div class="menu-contact" aria-label="Contact details">
+            <strong>MD Neyaj</strong>
+            <a href="tel:9069889774">9069889774</a>
+            <a href="mailto:Neyaj.pmkvy@gmail.com">Neyaj.pmkvy@gmail.com</a>
+          </div>
+          <button class="menu-logout" id="logoutButton" type="button">Log out</button>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <div id="backgroundMusicPlayer" class="background-music-player" aria-hidden="true"></div>
+  <span id="backgroundMusicStatus" class="visually-hidden" role="status" aria-live="polite"></span>
+
+  <div class="access-gate" id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+    <div class="access-card">
       <section class="login-quote" lang="hi" aria-labelledby="trustWarningTitle">
         <h2 id="trustWarningTitle">किसी पर भरोसा न करना</h2>
         <blockquote>
@@ -496,35 +592,19 @@
           वफ़ादारी बस एक सपना hai। Neyaj Bhai
         </blockquote>
       </section>
+
+      <section class="access-panel">
+        <h1 id="accessTitle">System Access</h1>
+        <form class="access-form" id="accessForm">
+          <label class="access-visually-hidden" for="accessPassword">Password</label>
+          <input id="accessPassword" type="password" autocomplete="current-password" placeholder="Enter Password..." required>
+          <button type="submit">Access Dashboard</button>
+          <p class="access-status" id="accessStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
     </div>
   </div>
-  <div id="protectedContent" aria-hidden="true" inert>
-  <header class="app-header">
-    <div class="brand-lockup">
-      <img class="brand-logo" src="assets/command-finder-india-mark.svg?v=tricolour-ring" alt="Indian flag inside a thick tricolour ring">
-      <img class="brand-lion" src="assets/ashoka-lion-emblem.png" alt="Ashoka Lion Capital">
-    </div>
-
-    <div class="app-title">
-      <div class="bharat-title" aria-label="भारत">
-        <span class="bharat-saffron">भा</span><span class="bharat-white">र</span><span class="bharat-green">त</span>
-      </div>
-      Command Finder
-      <span>AV &amp; camera commands, all in one place · By MD Neyaj</span>
-    </div>
-
-    <div class="app-contact">
-      <div class="contact-title">Need a hand?</div>
-      <strong>MD Neyaj</strong><br>
-      <a href="tel:9069889774">9069889774</a><br>
-      <a href="mailto:Neyaj.pmkvy@gmail.com">Neyaj.pmkvy@gmail.com</a>
-    </div>
-  </header>
-
-
-
-
-
+  <div id="protectedContent" aria-hidden="true" inert hidden>
   <div class="content" id="commandFinder">
     <button id="installAppBtn" type="button">Add Command Finder to Home Screen</button>
     <div class="navbar">
@@ -3294,6 +3374,21 @@
     const accessPassword = document.getElementById('accessPassword');
     const accessStatus = document.getElementById('accessStatus');
     const protectedContent = document.getElementById('protectedContent');
+    const headerToolMenu = document.getElementById('headerToolMenu');
+    const logoutButton = document.getElementById('logoutButton');
+
+    logoutButton.addEventListener('click', () => {
+      protectedContent.setAttribute('hidden', '');
+      protectedContent.setAttribute('aria-hidden', 'true');
+      protectedContent.setAttribute('inert', '');
+      accessPassword.value = '';
+      accessStatus.textContent = '';
+      headerToolMenu.open = false;
+      headerToolMenu.hidden = true;
+      accessGate.hidden = false;
+      window.scrollTo(0, 0);
+      accessPassword.focus();
+    });
 
     accessForm.addEventListener('submit', async event => {
       event.preventDefault();
@@ -3321,12 +3416,122 @@
         return;
       }
 
+      protectedContent.removeAttribute('hidden');
       protectedContent.removeAttribute('aria-hidden');
       protectedContent.removeAttribute('inert');
       accessPassword.value = '';
       accessGate.hidden = true;
+      headerToolMenu.hidden = false;
       document.getElementById('lumens').focus();
     });
+  </script>
+  <script>
+    (() => {
+      const videoId = 'McDnkgELK1I';
+      const logo = document.getElementById('backgroundMusicControl');
+      const status = document.getElementById('backgroundMusicStatus');
+      let player = null;
+      let userEnabledMusic = false;
+      let stopRequested = false;
+      let logoClickTimer = null;
+
+      const enableMusic = () => {
+        userEnabledMusic = true;
+        stopRequested = false;
+        logo.setAttribute('aria-pressed', 'true');
+        status.textContent = 'Background music enabled.';
+        if (!player) return;
+        player.unMute();
+        player.setVolume(35);
+        player.playVideo();
+      };
+
+      const stopMusic = () => {
+        stopRequested = true;
+        userEnabledMusic = false;
+        window.clearTimeout(logoClickTimer);
+        logoClickTimer = null;
+        logo.setAttribute('aria-pressed', 'false');
+        status.textContent = 'Background music stopped.';
+        document.removeEventListener('click', enableMusicOnFirstPageClick);
+        if (player) player.pauseVideo();
+      };
+
+      const enableMusicOnFirstPageClick = event => {
+        if (logo.contains(event.target)) return;
+        document.removeEventListener('click', enableMusicOnFirstPageClick);
+        enableMusic();
+      };
+
+      logo.addEventListener('click', () => {
+        window.clearTimeout(logoClickTimer);
+        logoClickTimer = window.setTimeout(() => {
+          logoClickTimer = null;
+          enableMusic();
+        }, 250);
+      });
+
+      logo.addEventListener('dblclick', event => {
+        event.preventDefault();
+        stopMusic();
+      });
+
+      logo.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          enableMusic();
+        }
+      });
+
+      document.addEventListener('click', enableMusicOnFirstPageClick);
+
+      window.onYouTubeIframeAPIReady = () => {
+        player = new YT.Player('backgroundMusicPlayer', {
+          width: '200',
+          height: '200',
+          videoId,
+          playerVars: {
+            autoplay: 1,
+            controls: 0,
+            loop: 1,
+            playlist: videoId,
+            playsinline: 1,
+            rel: 0
+          },
+          events: {
+            onReady: event => {
+              event.target.mute();
+              if (stopRequested) {
+                event.target.pauseVideo();
+                return;
+              }
+              event.target.playVideo();
+              if (userEnabledMusic) {
+                event.target.unMute();
+                event.target.setVolume(35);
+                event.target.playVideo();
+              }
+            },
+            onAutoplayBlocked: () => {
+              status.textContent = 'Music autoplay was blocked. Click the page to start it.';
+            },
+            onError: event => {
+              status.textContent = 'The YouTube music video could not be played.';
+              console.error('YouTube background music error:', event.data);
+            }
+          }
+        });
+      };
+
+      const apiScript = document.createElement('script');
+      apiScript.src = 'https://www.youtube.com/iframe_api';
+      apiScript.async = true;
+      apiScript.onerror = () => {
+        status.textContent = 'The YouTube music player could not be loaded.';
+        console.error('Could not load the YouTube IFrame API.');
+      };
+      document.head.appendChild(apiScript);
+    })();
   </script>
 </body>
 
