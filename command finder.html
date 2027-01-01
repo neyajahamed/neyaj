@@ -3376,8 +3376,23 @@
     const protectedContent = document.getElementById('protectedContent');
     const headerToolMenu = document.getElementById('headerToolMenu');
     const logoutButton = document.getElementById('logoutButton');
+    const AUTH_SESSION_KEY = 'commandFinderAuthenticated';
+
+    const showDashboard = focusCommandSearch => {
+      protectedContent.removeAttribute('hidden');
+      protectedContent.removeAttribute('aria-hidden');
+      protectedContent.removeAttribute('inert');
+      accessGate.hidden = true;
+      headerToolMenu.hidden = false;
+      if (focusCommandSearch) document.getElementById('lumens').focus();
+    };
+
+    if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
+      showDashboard(false);
+    }
 
     logoutButton.addEventListener('click', () => {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
       protectedContent.setAttribute('hidden', '');
       protectedContent.setAttribute('aria-hidden', 'true');
       protectedContent.setAttribute('inert', '');
@@ -3416,13 +3431,9 @@
         return;
       }
 
-      protectedContent.removeAttribute('hidden');
-      protectedContent.removeAttribute('aria-hidden');
-      protectedContent.removeAttribute('inert');
+      sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
       accessPassword.value = '';
-      accessGate.hidden = true;
-      headerToolMenu.hidden = false;
-      document.getElementById('lumens').focus();
+      showDashboard(true);
     });
   </script>
   <script>
