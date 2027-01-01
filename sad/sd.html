@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Installation & Service Report</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #525659;
+      padding: 20px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Control Toolbar */
+    .toolbar {
+      width: 100%;
+      max-width: 850px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #333;
+      padding: 10px 20px;
+      border-radius: 6px;
+      color: white;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 6px 14px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      margin-left: 2px;
+    }
+
+    .btn-add {
+      background-color: #007bff;
+    }
+
+    .btn-save-print {
+      background-color: #ffc107;
+      color: #000;
+    }
+
+    .btn-history {
+      background-color: #17a2b8;
+      color: white;
+    }
+
+    .btn-export {
+      background-color: #6c757d;
+      color: white;
+    }
+
+    .btn-danger {
+      background-color: #dc3545;
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    .btn-reopen {
+      background-color: #28a745;
+      color: white;
+    }
+
+    /* Printable A4 Form Sheet */
+    .page {
+      background: #fff;
+      width: 850px;
+      padding: 35px 40px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    /* Header Structure with Logo Layout */
+    .header {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #000;
+      padding-bottom: 12px;
+    }
+
+    .company-logo {
+      display: block;
+      width: 60%;
+      max-width: 100%;
+      height: auto;
+      object-fit: contain;
+      cursor: pointer;
+      margin: 0 auto 10px auto;
+      background: transparent;
+      user-select: none;
+      image-rendering: auto;
+    }
+
+    .company-logo--alternate {
+      width: 100%;
+    }
+
+    /* Dynamic Title strictly BELOW line */
+    .dynamic-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Form Rows */
+    .form-section {
+      width: 100%;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 8px;
+      width: 100%;
+    }
+
+    .field-label {
+      white-space: nowrap;
+      font-weight: normal;
+      padding-right: 5px;
+    }
+
+    /* Flat Input Styling */
+    .dotted-input {
+      flex-grow: 1;
+      border: none;
+      border-bottom: 1px dotted #000;
+      outline: none;
+      font-size: 12px;
+      padding: 0 5px;
+      background: transparent;
+    }
+
+    .inline-select {
+      border: none;
+      border-bottom: 1px dotted #000;
+      outline: none;
+      font-size: 12px;
+      background: transparent;
+      padding: 0 2px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+
+    .inline-date {
+      border: none;
+      border-bottom: 1px dotted #000;
+      outline: none;
+      font-size: 12px;
+      background: transparent;
+      padding: 0 2px;
+    }
+
+    /* Dynamic Checkboxes Styling */
+    .checkbox-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .checkbox-item input {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .extra-text {
+      font-size: 10px;
+      font-style: italic;
+      color: #333;
+    }
+
+    /* Dynamic Input Fields Row for Checkboxes */
+    .dynamic-input-row {
+      display: flex;
+      gap: 15px;
+      margin-top: 6px;
+      margin-bottom: 6px;
+      width: 100%;
+    }
+
+    .dynamic-input-field {
+      display: none;
+      align-items: flex-end;
+      flex: 1;
+    }
+
+    /* Table Styling */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 5px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+
+    th,
+    td {
+      border: 1px solid #000;
+      padding: 4px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .sr-col {
+      width: 40px;
+      text-align: center;
+    }
+
+    .action-col {
+      width: 40px;
+      text-align: center;
+    }
+
+    .table-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 11px;
+      font-family: Arial, sans-serif;
+      background: transparent;
+      resize: none;
+      overflow: hidden;
+      padding: 0;
+      min-height: 18px;
+    }
+
+    .table-select {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 11px;
+      font-family: Arial, sans-serif;
+      background: transparent;
+      cursor: pointer;
+      white-space: normal;
+      word-wrap: break-word;
+    }
+
+    /* Scope of Work Section */
+    .scope-container {
+      width: 100%;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .scope-label-bold {
+      white-space: nowrap;
+      font-weight: bold;
+      font-size: 12px;
+      padding-right: 5px;
+    }
+
+    .scope-plain-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 12px;
+      font-family: Arial, sans-serif;
+      line-height: 18px;
+      background: transparent;
+      resize: none;
+      overflow: hidden;
+      padding: 0 5px;
+      min-height: 36px;
+    }
+
+    /* Site Inspection Summary Box */
+    .inspection-summary-box {
+      border: 1px solid #000;
+      padding: 10px;
+      margin-bottom: 15px;
+      background: #fff;
+    }
+
+    .summary-header {
+      text-align: center;
+      font-weight: bold;
+      text-decoration: underline;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .summary-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 11px;
+      font-family: Arial, sans-serif;
+      line-height: 16px;
+      background: transparent;
+      resize: none;
+      overflow: hidden;
+      min-height: 50px;
+    }
+
+    /* Dynamic Fault/Action Table */
+    .fault-action-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+
+    .fault-action-table td {
+      border: 1px solid #000;
+      padding: 4px 8px;
+      vertical-align: top;
+    }
+
+    .table-label {
+      width: 60px;
+      font-weight: normal;
+    }
+
+    .custom-textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-size: 12px;
+      min-height: 35px;
+      background: transparent;
+    }
+
+    /* Completion Banner */
+    .title-banner {
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #000;
+      text-transform: uppercase;
+      margin: 12px 0 4px 0;
+      letter-spacing: 0.3px;
+    }
+
+    .disclaimer {
+      font-size: 9px;
+      font-style: italic;
+      font-weight: bold;
+      color: #000;
+      text-align: center;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    /* Signatures Section */
+    .signatures {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      font-size: 11px;
+      margin-bottom: 20px;
+    }
+
+    .sig-box {
+      width: 49%;
+      border: 1px solid #000;
+      padding: 8px;
+      min-height: 130px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sig-box.full-width {
+      width: 100% !important;
+    }
+
+    .sig-line {
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .company-stamp-box {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 85px;
+      height: 85px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .company-stamp-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* Footer Address Section */
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      border-top: 1px solid #000;
+      padding-top: 8px;
+      margin-top: auto;
+      white-space: nowrap;
+    }
+
+    /* History Overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #3a3d40;
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #fff;
+      width: 90%;
+      max-width: 850px;
+      max-height: 85vh;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #333;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .history-table th,
+    .history-table td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+
+    .history-table th {
+      background-color: #333;
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+
+    @page {
+      margin: 0;
+      size: A4 portrait;
+    }
+
+    /* Print Styling */
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .toolbar,
+      .action-col,
+      th.action-col,
+      .modal-overlay {
+        display: none !important;
+      }
+
+      .page {
+        box-shadow: none;
+        width: 210mm;
+        min-height: 297mm;
+        padding: 10mm;
+        margin: 0;
+      }
+
+      select {
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+        border: none !important;
+      }
+
+      input[type="date"]::-webkit-calendar-picker-indicator {
+        display: none !important;
+        -webkit-appearance: none !important;
+      }
+
+      textarea {
+        resize: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Datalist Options for Inspection Remarks -->
+  <datalist id="inspectionRemarkOptions">
+    <option value="This is Repairable"></option>
+    <option value="This is Not Repairable"></option>
+    <option value="Need to Maintenace"></option>
+    <option value="Working ok"></option>
+  </datalist>
+
+  <!-- Controls Bar -->
+  <div class="toolbar">
+    <span><b> Report System</b></span>
+    <div>
+      <button class="btn btn-add" onclick="addRow()">+ Add Row</button>
+      <button class="btn btn-save-print" onclick="saveAndPrintRecord()">💾 Save Record & Print</button>
+      <button class="btn btn-history" onclick="openHistoryModal()">📋 History</button>
+    </div>
+  </div>
+
+  <!-- A4 Document Form -->
+  <div class="page">
+
+    <!-- Header Area -->
+    <div class="header">
+      <img src="company-logo.png"
+           alt="Company Logo"
+           class="company-logo"
+           data-current="company-logo.png"
+           ondblclick="toggleCompanyLogo(this)"
+           onerror="this.style.display='none'">
+    </div>
+
+    <!-- Title Below The Line -->
+    <div id="dynamicHeaderTitle" class="dynamic-title">AUDIO VISUAL (AV) INSTALLATION REPORT</div>
+
+    <!-- Details Section -->
+    <div class="form-section">
+
+      <!-- Top Date Row -->
+      <div class="field-row" style="justify-content: flex-end;">
+        <select id="reportModeSelect" class="inline-select" onchange="toggleReportMode()">
+          <option value="installation" selected>Installation Start Date :</option>
+          <option value="issue">Issue Date :</option>
+          <option value="inspection">Site Inspection Date :</option>
+        </select>
+        <input type="date" id="reportStartDate" class="inline-date" onchange="autoSaveDraft()">
+      </div>
+
+      <!-- Customer / Company Name & Address Fields (3 Lines) -->
+      <div class="field-row">
+        <div class="field-label" id="custNameLabel">Customer Name & Address :</div>
+        <input type="text" id="custNameLine1" class="dotted-input" oninput="autoSaveDraft()">
+      </div>
+      <div class="field-row">
+        <input type="text" id="custNameLine2" class="dotted-input" oninput="autoSaveDraft()">
+      </div>
+      <div class="field-row">
+        <input type="text" id="custNameLine3" class="dotted-input" oninput="autoSaveDraft()">
+      </div>
+
+      <!-- Reference Name Row (Only in Inspection Mode) -->
+      <div class="field-row" id="referenceNameRow" style="display: none; margin-top: 6px;">
+        <div class="field-label">Reference Name :</div>
+        <input type="text" id="referenceNameInput" class="dotted-input" oninput="autoSaveDraft()">
+      </div>
+
+      <!-- Room Name / Number Row (Only in Inspection Mode) -->
+      <div class="field-row" id="roomNameRow" style="display: none; margin-top: 6px;">
+        <div class="field-label">Room Name / Number :</div>
+        <input type="text" id="roomNameInput" class="dotted-input" oninput="autoSaveDraft()">
+      </div>
+
+      <!-- Purchase Order No & Order Value Row -->
+      <div class="field-row" id="poAndOrderValueRow" style="margin-top: 6px;">
+        <div class="field-label">Purchase Order No :</div>
+        <input type="text" id="poNoInput" class="dotted-input" style="margin-right: 20px;" oninput="autoSaveDraft()">
+
+        <div class="field-label">Order Value :</div>
+        <input type="text" id="orderValueInput" class="dotted-input" style="max-width: 200px;"
+          oninput="autoSaveDraft()">
+      </div>
+
+      <!-- Issue Raised By (Only in Service Mode) -->
+      <div id="issueRaisedContainer" style="display: none;">
+        <div class="field-row" id="issueRaisedRow" style="align-items: center; margin-top: 6px;">
+          <div class="field-label">Issue Raised By :</div>
+          <input type="text" id="issueRaisedByInput" class="dotted-input" style="max-width: 250px; margin-right: 15px;"
+            oninput="autoSaveDraft()">
+
+          <div class="checkbox-row" style="margin-left: 0;">
+            <label class="checkbox-item"><input type="checkbox" id="emailChk" onchange="toggleContactInputs()"> On
+              Email</label>
+            <label class="checkbox-item"><input type="checkbox" id="callChk" onchange="toggleContactInputs()"> On
+              Call</label>
+            <label class="checkbox-item"><input type="checkbox" id="whatsappChk" onchange="toggleContactInputs()"> On
+              WhatsApp</label>
+          </div>
+        </div>
+
+        <!-- Dynamic Inputs Based on Checkbox -->
+        <div class="dynamic-input-row">
+          <div class="dynamic-input-field" id="emailInputBox">
+            <div class="field-label">Email Address :</div>
+            <input type="text" id="emailAddressInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+          <div class="dynamic-input-field" id="callInputBox">
+            <div class="field-label">Mobile Number :</div>
+            <input type="text" id="mobileNumberInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+          <div class="dynamic-input-field" id="whatsappInputBox">
+            <div class="field-label">WhatsApp Number :</div>
+            <input type="text" id="whatsappNumberInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Date & Status Checkboxes Row -->
+      <div class="field-row" id="statusCheckboxRow" style="align-items: center; margin-top: 10px;">
+        <div class="field-label" id="installationCompleteLabel">Installation Complete Date :</div>
+        <input type="date" id="installationCompleteDate" class="inline-date" style="margin-right: 15px;"
+          onchange="autoSaveDraft()">
+
+        <div class="checkbox-row">
+          <label class="checkbox-item">
+            <input type="checkbox" id="chkW" onchange="toggleCheckboxLabel(this, 'w-label')"> W <span id="w-label"
+              class="extra-text"></span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="chkNW" onchange="toggleCheckboxLabel(this, 'nw-label')"> NW <span id="nw-label"
+              class="extra-text"></span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="chkAMC" onchange="toggleCheckboxLabel(this, 'amc-label')"> AMC <span
+              id="amc-label" class="extra-text"></span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="chkINST" onchange="toggleCheckboxLabel(this, 'inst-label')"> INST <span
+              id="inst-label" class="extra-text"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Project Title Row -->
+      <div class="field-row" id="projectTitleRow" style="margin-top: 8px;">
+        <div class="field-label" style="font-weight: bold;">Project Title :</div>
+        <input type="text" id="projectTitleInput" class="dotted-input" oninput="autoSaveDraft()">
+      </div>
+    </div>
+
+    <!-- Mode 1: Plain Scope of Work -->
+    <div id="scopeOfWorkSection" class="scope-container">
+      <div class="field-row" style="align-items: flex-start;">
+        <div class="scope-label-bold">Scope of Work :</div>
+        <textarea id="scopeTextarea" class="scope-plain-textarea" rows="2"
+          placeholder="Type scope of work details here..." oninput="autoExpandTextarea(this)"></textarea>
+      </div>
+    </div>
+
+    <!-- Table Details -->
+    <table id="itemsTable">
+      <thead>
+        <tr>
+          <th colspan="8" id="tableMainHeader">DETAILS OF SUPPLIED ITEMS</th>
+        </tr>
+        <tr id="tableSubHeader">
+          <th class="sr-col">S. No.</th>
+          <th style="width: 25%;">Equipment Type</th>
+          <th style="width: 18%;">Make</th>
+          <th style="width: 20%;">Model</th>
+          <th style="width: 20%;">Serial No.</th>
+          <th class="action-col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Dynamic Rows -->
+      </tbody>
+    </table>
+
+    <!-- Site Inspection Summary Box -->
+    <div id="inspectionSummaryBox" class="inspection-summary-box" style="display: none;">
+      <div class="summary-header">SITE INSPECTION SUMMARY</div>
+      <textarea id="inspectionSummaryTextarea" class="summary-textarea" rows="3" oninput="autoExpandTextarea(this)"
+        placeholder=""></textarea>
+    </div>
+
+    <!-- Mode 2: Fault and Action Section -->
+    <table id="faultActionSection" class="fault-action-table" style="display: none;">
+      <tr>
+        <td class="table-label">Fault :</td>
+        <td><textarea id="faultTextarea" class="custom-textarea" placeholder="Type fault here..."
+            oninput="autoSaveDraft()"></textarea></td>
+      </tr>
+      <tr>
+        <td class="table-label">Action :</td>
+        <td><textarea id="actionTextarea" class="custom-textarea" placeholder="Type action taken here..."
+            oninput="autoSaveDraft()"></textarea></td>
+      </tr>
+    </table>
+
+    <!-- Issue Close Date Below Action Box -->
+    <div class="field-row" id="issueCloseDateRow"
+      style="display: none; justify-content: flex-end; margin-top: 8px; margin-bottom: 12px;">
+      <div class="field-label" style="font-weight: bold;">Issue Close Date :</div>
+      <input type="date" id="issueCloseDateInput" class="inline-date" onchange="autoSaveDraft()">
+    </div>
+
+    <!-- Title Banner -->
+    <div id="completionBanner" class="title-banner">INSTALLATION COMPLETION REPORT</div>
+    <div id="disclaimerSection" class="disclaimer">
+      (The installation completion report is produced after the successful completion of the installation)
+      This is acknowledged that the installation has been completed in all respects as per standard guidelines or as per
+      the instructions in the above mentioned purchase order (Order Ref. No.) and the supplied items are working
+      satisfactorily.
+    </div>
+
+    <!-- Signatures Section -->
+    <div class="signatures">
+      <div class="sig-box" id="inspectorSigBox">
+        <div>
+          <div class="sig-line">
+            <span id="personLabel" class="field-label">Installed by :</span>
+            <input type="text" id="installedByInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+          <div class="sig-line" id="inspectorMobileRow">
+            <span class="field-label">Mobile :</span>
+            <input type="text" id="inspectorMobileInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+          <div class="sig-line">
+            <span class="field-label">Signature :</span>
+            <input type="text" id="inspectorSigInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+        </div>
+
+        <div class="company-stamp-box"></div>
+      </div>
+
+      <!-- Customer Box (Hidden in Site Inspection Mode) -->
+      <div class="sig-box" id="customerSigBox">
+        <div>
+          <div class="sig-line">
+            <span class="field-label">Customer Remarks :</span>
+            <input type="text" id="custRemarksInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+          <div class="sig-line" style="margin-top: 10px;">
+            <span class="field-label">Name :</span>
+            <input type="text" id="custNameSigInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+          <div class="sig-line">
+            <span class="field-label">Signature :</span>
+            <input type="text" id="custSigInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+          <div class="sig-line">
+            <span class="field-label">Phone/Mobile :</span>
+            <input type="text" id="custPhoneInput" class="dotted-input" oninput="autoSaveDraft()">
+          </div>
+          <div class="sig-line">
+            <span class="field-label">Date :</span>
+            <input type="date" id="custSigDateInput" class="inline-date" style="flex-grow:1;"
+              onchange="autoSaveDraft()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Section -->
+    <div class="footer">
+      KP-25, Maurya Enclave, Pitampura, Delhi-110034 (INDIA)<br>
+      Tel.: 011-47013781, 47013782 &nbsp;|&nbsp; Fax: 011-47013782 &nbsp;|&nbsp; Website: www.univesointegration.com
+    </div>
+  </div>
+
+  <!-- History Modal Structure -->
+  <div id="historyModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📋 Saved Reports & Company History</h2>
+        <button class="btn btn-danger" onclick="closeHistoryModal()" style="font-size:14px;">✖ Close</button>
+      </div>
+      <div class="modal-body">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date & Time</th>
+              <th>Report Type</th>
+              <th>Customer / Company Name</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const companyLogoImages = [
+      "data:image/png;base64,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",
+      "data:image/png;base64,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"
+    ];
+
+    const primaryCompanyLogo = 'company-logo.png';
+
+    function toggleCompanyLogo(img) {
+      const showingAlternate = img.dataset.logoState === 'alternate';
+      img.src = showingAlternate ? primaryCompanyLogo : companyLogoImages[1];
+      img.dataset.logoState = showingAlternate ? 'primary' : 'alternate';
+      img.classList.toggle('company-logo--alternate', !showingAlternate);
+    }
+
+    // Global variable to hold reports
+    let savedReports = JSON.parse(localStorage.getItem('univeso_reports')) || [];
+
+    // Toggle Contact Input Boxes
+    function toggleContactInputs() {
+      const emailChk = document.getElementById('emailChk').checked;
+      const callChk = document.getElementById('callChk').checked;
+      const whatsappChk = document.getElementById('whatsappChk').checked;
+
+      document.getElementById('emailInputBox').style.display = emailChk ? 'flex' : 'none';
+      document.getElementById('callInputBox').style.display = callChk ? 'flex' : 'none';
+      document.getElementById('whatsappInputBox').style.display = whatsappChk ? 'flex' : 'none';
+      autoSaveDraft();
+    }
+
+    // Dynamic Label Toggle
+    function toggleCheckboxLabel(checkbox, targetId) {
+      const labelSpan = document.getElementById(targetId);
+      if (checkbox.checked) {
+        if (targetId === 'w-label') labelSpan.textContent = '(Under warranty)';
+        if (targetId === 'nw-label') labelSpan.textContent = '(Not in Warranty)';
+        if (targetId === 'amc-label') labelSpan.textContent = '(Annual Maintenance Contract)';
+        if (targetId === 'inst-label') labelSpan.textContent = '(New Installation)';
+      } else {
+        labelSpan.textContent = '';
+      }
+      autoSaveDraft();
+    }
+
+    // Auto-expand Textareas
+    function autoExpandTextarea(element) {
+      element.style.height = 'auto';
+      element.style.height = element.scrollHeight + 'px';
+      autoSaveDraft();
+    }
+
+    // Toggle Mode logic
+    function toggleReportMode() {
+      const modeSelect = document.getElementById('reportModeSelect').value;
+      const headerTitle = document.getElementById('dynamicHeaderTitle');
+      const scopeSection = document.getElementById('scopeOfWorkSection');
+      const faultSection = document.getElementById('faultActionSection');
+      const personLabel = document.getElementById('personLabel');
+      const completionBanner = document.getElementById('completionBanner');
+
+      const poAndOrderValueRow = document.getElementById('poAndOrderValueRow');
+      const projectTitleRow = document.getElementById('projectTitleRow');
+      const issueRaisedContainer = document.getElementById('issueRaisedContainer');
+      const issueCloseDateRow = document.getElementById('issueCloseDateRow');
+      const tableMainHeader = document.getElementById('tableMainHeader');
+      const tableSubHeader = document.getElementById('tableSubHeader');
+
+      const custNameLabel = document.getElementById('custNameLabel');
+      const referenceNameRow = document.getElementById('referenceNameRow');
+      const roomNameRow = document.getElementById('roomNameRow');
+      const statusCheckboxRow = document.getElementById('statusCheckboxRow');
+      const installationCompleteLabel = document.getElementById('installationCompleteLabel');
+      const installationCompleteDate = document.getElementById('installationCompleteDate');
+      const disclaimerSection = document.getElementById('disclaimerSection');
+      const inspectionSummaryBox = document.getElementById('inspectionSummaryBox');
+
+      const inspectorSigBox = document.getElementById('inspectorSigBox');
+      const customerSigBox = document.getElementById('customerSigBox');
+      const inspectorMobileRow = document.getElementById('inspectorMobileRow');
+
+      inspectorMobileRow.style.display = 'flex';
+      const tbody = document.querySelector('#itemsTable tbody');
+      tbody.innerHTML = '';
+
+      if (modeSelect === 'installation') {
+        headerTitle.innerHTML = 'AUDIO VISUAL (AV) INSTALLATION REPORT';
+        personLabel.textContent = 'Installed by :';
+        completionBanner.style.display = 'block';
+        completionBanner.textContent = 'INSTALLATION COMPLETION REPORT';
+        tableMainHeader.textContent = 'DETAILS OF SUPPLIED ITEMS';
+        custNameLabel.textContent = 'Customer Name & Address :';
+
+        tableSubHeader.innerHTML = `
+          <th class="sr-col">S. No.</th>
+          <th style="width: 25%;">Equipment Type</th>
+          <th style="width: 18%;">Make</th>
+          <th style="width: 20%;">Model</th>
+          <th style="width: 20%;">Serial No.</th>
+          <th class="action-col">Action</th>
+        `;
+
+        poAndOrderValueRow.style.display = 'flex';
+        projectTitleRow.style.display = 'flex';
+        scopeSection.style.display = 'block';
+        statusCheckboxRow.style.display = 'flex';
+        installationCompleteLabel.style.display = 'inline-block';
+        installationCompleteDate.style.display = 'inline-block';
+        disclaimerSection.style.display = 'block';
+
+        issueRaisedContainer.style.display = 'none';
+        issueCloseDateRow.style.display = 'none';
+        faultSection.style.display = 'none';
+        referenceNameRow.style.display = 'none';
+        roomNameRow.style.display = 'none';
+        inspectionSummaryBox.style.display = 'none';
+
+        customerSigBox.style.display = 'flex';
+        inspectorSigBox.classList.remove('full-width');
+
+      } else if (modeSelect === 'issue') {
+        headerTitle.innerHTML = 'SERVICE REPORT';
+        personLabel.textContent = 'Issue Solved by :';
+        completionBanner.style.display = 'block';
+        completionBanner.textContent = 'CUSTOMER FEEDBACK';
+        tableMainHeader.textContent = 'LIST OF EQUIPMENT';
+        custNameLabel.textContent = 'Customer Name & Address :';
+
+        tableSubHeader.innerHTML = `
+          <th class="sr-col">S. No.</th>
+          <th style="width: 25%;">Equipment Type</th>
+          <th style="width: 18%;">Make</th>
+          <th style="width: 20%;">Model</th>
+          <th style="width: 20%;">Serial No.</th>
+          <th class="action-col">Action</th>
+        `;
+
+        poAndOrderValueRow.style.display = 'none';
+        projectTitleRow.style.display = 'none';
+        scopeSection.style.display = 'none';
+        referenceNameRow.style.display = 'none';
+        roomNameRow.style.display = 'none';
+        inspectionSummaryBox.style.display = 'none';
+        statusCheckboxRow.style.display = 'flex';
+        installationCompleteLabel.style.display = 'none';
+        installationCompleteDate.style.display = 'none';
+        disclaimerSection.style.display = 'block';
+
+        issueRaisedContainer.style.display = 'block';
+        faultSection.style.display = 'table';
+        issueCloseDateRow.style.display = 'flex';
+
+        customerSigBox.style.display = 'flex';
+        inspectorSigBox.classList.remove('full-width');
+
+      } else if (modeSelect === 'inspection') {
+        headerTitle.innerHTML = 'SITE INSPECTION REPORT';
+        personLabel.textContent = 'Inspected by :';
+        completionBanner.style.display = 'none';
+        tableMainHeader.textContent = 'EQUIPMENT INSPECTION DETAILS';
+        custNameLabel.textContent = 'Company Name & Address :';
+
+        tableSubHeader.innerHTML = `
+          <th class="sr-col">S. No.</th>
+          <th style="width: 18%;">Equipment</th>
+          <th style="width: 13%;">Make</th>
+          <th style="width: 13%;">Model No</th>
+          <th style="width: 14%;">Serial No</th>
+          <th style="width: 16%;">Issue</th>
+          <th style="width: 22%;">Remark</th>
+          <th class="action-col">Action</th>
+        `;
+
+        scopeSection.style.display = 'none';
+        faultSection.style.display = 'none';
+        issueCloseDateRow.style.display = 'none';
+        poAndOrderValueRow.style.display = 'none';
+        projectTitleRow.style.display = 'none';
+        issueRaisedContainer.style.display = 'none';
+        statusCheckboxRow.style.display = 'none';
+        disclaimerSection.style.display = 'none';
+
+        referenceNameRow.style.display = 'flex';
+        roomNameRow.style.display = 'flex';
+        inspectionSummaryBox.style.display = 'block';
+
+        customerSigBox.style.display = 'none';
+        inspectorSigBox.classList.add('full-width');
+      }
+
+      if (tbody.children.length === 0) {
+        addRow(); addRow(); addRow();
+      }
+      autoSaveDraft();
+    }
+
+    function addRow(data = null) {
+      const tbody = document.querySelector('#itemsTable tbody');
+      const rowCount = tbody.children.length;
+      const tr = document.createElement('tr');
+      const modeSelect = document.getElementById('reportModeSelect').value;
+
+      if (modeSelect === 'inspection') {
+        tr.innerHTML = `
+          <td class="sr-col">${rowCount + 1}</td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col1 || '' : ''}</textarea></td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col2 || '' : ''}</textarea></td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col3 || '' : ''}</textarea></td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col4 || '' : ''}</textarea></td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col5 || '' : ''}</textarea></td>
+          <td>
+            <input type="text" list="inspectionRemarkOptions" class="table-textarea" placeholder="Select or type..." value="${data ? data.col6 || '' : ''}" oninput="autoSaveDraft()">
+          </td>
+          <td class="action-col"><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+        `;
+      } else {
+        tr.innerHTML = `
+          <td class="sr-col">${rowCount + 1}</td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col1 || '' : ''}</textarea></td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col2 || '' : ''}</textarea></td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col3 || '' : ''}</textarea></td>
+          <td><textarea class="table-textarea" rows="1" oninput="autoExpandTextarea(this)">${data ? data.col4 || '' : ''}</textarea></td>
+          <td class="action-col"><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+        `;
+      }
+
+      tbody.appendChild(tr);
+      updateRowNumbers();
+      autoSaveDraft();
+    }
+
+    function deleteRow(btn) {
+      const row = btn.parentElement.parentElement;
+      row.remove();
+      updateRowNumbers();
+      autoSaveDraft();
+    }
+
+    function updateRowNumbers() {
+      const rows = document.querySelectorAll('#itemsTable tbody tr');
+      rows.forEach((row, index) => {
+        row.querySelector('.sr-col').textContent = index + 1;
+      });
+    }
+
+    function autoSaveDraft() {
+      // Reserved for draft autosave if required
+    }
+
+    // --- PERMANENT TALLY-LIKE LOCALSTORAGE SAVE SYSTEM ---
+
+    function saveAndPrintRecord() {
+      const mode = document.getElementById('reportModeSelect').value;
+      const customerName = document.getElementById('custNameLine1').value.trim() || 'Unnamed Client';
+
+      // Extract Table Rows Data
+      const tableRows = [];
+      const rows = document.querySelectorAll('#itemsTable tbody tr');
+      rows.forEach(tr => {
+        const inputs = tr.querySelectorAll('textarea, input');
+        if (inputs.length >= 4) {
+          tableRows.push({
+            col1: inputs[0].value,
+            col2: inputs[1].value,
+            col3: inputs[2].value,
+            col4: inputs[3].value,
+            col5: inputs[4] ? inputs[4].value : '',
+            col6: inputs[5] ? inputs[5].value : ''
+          });
+        }
+      });
+
+      // Create Report Object
+      const reportData = {
+        id: Date.now(),
+        timestamp: new Date().toLocaleString(),
+        mode: mode,
+        reportStartDate: document.getElementById('reportStartDate').value,
+        custNameLine1: document.getElementById('custNameLine1').value,
+        custNameLine2: document.getElementById('custNameLine2').value,
+        custNameLine3: document.getElementById('custNameLine3').value,
+        referenceName: document.getElementById('referenceNameInput').value,
+        roomName: document.getElementById('roomNameInput').value,
+        poNo: document.getElementById('poNoInput').value,
+        orderValue: document.getElementById('orderValueInput').value,
+        issueRaisedBy: document.getElementById('issueRaisedByInput').value,
+        emailChk: document.getElementById('emailChk').checked,
+        callChk: document.getElementById('callChk').checked,
+        whatsappChk: document.getElementById('whatsappChk').checked,
+        emailAddress: document.getElementById('emailAddressInput').value,
+        mobileNumber: document.getElementById('mobileNumberInput').value,
+        whatsappNumber: document.getElementById('whatsappNumberInput').value,
+        installationCompleteDate: document.getElementById('installationCompleteDate').value,
+        chkW: document.getElementById('chkW').checked,
+        chkNW: document.getElementById('chkNW').checked,
+        chkAMC: document.getElementById('chkAMC').checked,
+        chkINST: document.getElementById('chkINST').checked,
+        projectTitle: document.getElementById('projectTitleInput').value,
+        scopeText: document.getElementById('scopeTextarea').value,
+        tableData: tableRows,
+        inspectionSummary: document.getElementById('inspectionSummaryTextarea').value,
+        faultText: document.getElementById('faultTextarea').value,
+        actionText: document.getElementById('actionTextarea').value,
+        issueCloseDate: document.getElementById('issueCloseDateInput').value,
+        installedBy: document.getElementById('installedByInput').value,
+        inspectorMobile: document.getElementById('inspectorMobileInput').value,
+        inspectorSig: document.getElementById('inspectorSigInput').value,
+        custRemarks: document.getElementById('custRemarksInput').value,
+        custNameSig: document.getElementById('custNameSigInput').value,
+        custSig: document.getElementById('custSigInput').value,
+        custPhone: document.getElementById('custPhoneInput').value,
+        custSigDate: document.getElementById('custSigDateInput').value
+      };
+
+      // Save permanently in LocalStorage
+      savedReports.unshift(reportData);
+      localStorage.setItem('univeso_reports', JSON.stringify(savedReports));
+
+      // Open print window
+      window.print();
+    }
+
+    function openHistoryModal() {
+      renderHistoryTable();
+      document.getElementById('historyModal').style.display = 'flex';
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').style.display = 'none';
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = '';
+
+      if (savedReports.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No saved history records found.</td></tr>';
+        return;
+      }
+
+      savedReports.forEach((report, index) => {
+        let modeName = "Installation Report";
+        if (report.mode === "issue") modeName = "Service Report";
+        if (report.mode === "inspection") modeName = "Site Inspection Report";
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${report.timestamp}</td>
+          <td><b>${modeName}</b></td>
+          <td>${report.custNameLine1 || 'N/A'}</td>
+          <td>
+            <button class="btn btn-sm btn-reopen" onclick="loadReport(${report.id})">📂 Open</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteReport(${report.id})">🗑 Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function loadReport(id) {
+      const report = savedReports.find(r => r.id === id);
+      if (!report) return;
+
+      document.getElementById('reportModeSelect').value = report.mode;
+      toggleReportMode();
+
+      document.getElementById('reportStartDate').value = report.reportStartDate || '';
+      document.getElementById('custNameLine1').value = report.custNameLine1 || '';
+      document.getElementById('custNameLine2').value = report.custNameLine2 || '';
+      document.getElementById('custNameLine3').value = report.custNameLine3 || '';
+      document.getElementById('referenceNameInput').value = report.referenceName || '';
+      document.getElementById('roomNameInput').value = report.roomName || '';
+      document.getElementById('poNoInput').value = report.poNo || '';
+      document.getElementById('orderValueInput').value = report.orderValue || '';
+      document.getElementById('issueRaisedByInput').value = report.issueRaisedBy || '';
+
+      document.getElementById('emailChk').checked = report.emailChk || false;
+      document.getElementById('callChk').checked = report.callChk || false;
+      document.getElementById('whatsappChk').checked = report.whatsappChk || false;
+      toggleContactInputs();
+
+      document.getElementById('emailAddressInput').value = report.emailAddress || '';
+      document.getElementById('mobileNumberInput').value = report.mobileNumber || '';
+      document.getElementById('whatsappNumberInput').value = report.whatsappNumber || '';
+
+      document.getElementById('installationCompleteDate').value = report.installationCompleteDate || '';
+      document.getElementById('chkW').checked = report.chkW || false;
+      document.getElementById('chkNW').checked = report.chkNW || false;
+      document.getElementById('chkAMC').checked = report.chkAMC || false;
+      document.getElementById('chkINST').checked = report.chkINST || false;
+
+      toggleCheckboxLabel(document.getElementById('chkW'), 'w-label');
+      toggleCheckboxLabel(document.getElementById('chkNW'), 'nw-label');
+      toggleCheckboxLabel(document.getElementById('chkAMC'), 'amc-label');
+      toggleCheckboxLabel(document.getElementById('chkINST'), 'inst-label');
+
+      document.getElementById('projectTitleInput').value = report.projectTitle || '';
+      document.getElementById('scopeTextarea').value = report.scopeText || '';
+      document.getElementById('inspectionSummaryTextarea').value = report.inspectionSummary || '';
+      document.getElementById('faultTextarea').value = report.faultText || '';
+      document.getElementById('actionTextarea').value = report.actionText || '';
+      document.getElementById('issueCloseDateInput').value = report.issueCloseDate || '';
+      document.getElementById('installedByInput').value = report.installedBy || '';
+      document.getElementById('inspectorMobileInput').value = report.inspectorMobile || '';
+      document.getElementById('inspectorSigInput').value = report.inspectorSig || '';
+      document.getElementById('custRemarksInput').value = report.custRemarks || '';
+      document.getElementById('custNameSigInput').value = report.custNameSig || '';
+      document.getElementById('custSigInput').value = report.custSig || '';
+      document.getElementById('custPhoneInput').value = report.custPhone || '';
+      document.getElementById('custSigDateInput').value = report.custSigDate || '';
+
+      // Load Table Rows
+      const tbody = document.querySelector('#itemsTable tbody');
+      tbody.innerHTML = '';
+      if (report.tableData && report.tableData.length > 0) {
+        report.tableData.forEach(rowData => addRow(rowData));
+      } else {
+        addRow(); addRow(); addRow();
+      }
+
+      closeHistoryModal();
+    }
+
+    function deleteReport(id) {
+      if (confirm("Kya aap sach me is report record ko delete karna chahte hain?")) {
+        savedReports = savedReports.filter(r => r.id !== id);
+        localStorage.setItem('univeso_reports', JSON.stringify(savedReports));
+        renderHistoryTable();
+      }
+    }
+
+    // Initialize default mode on load
+    window.onload = function () {
+      toggleReportMode();
+    };
+  </script>
+</body>
+
+</html>

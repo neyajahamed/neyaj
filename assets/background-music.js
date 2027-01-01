@@ -54,7 +54,24 @@
       window.parent.postMessage({ type: 'lumens-music-control', action }, targetOrigin);
     };
 
-    bindLogoControls(sendAction);
+    if (logo) {
+      bindLogoControls(sendAction);
+    } else {
+      const moon = document.getElementById('secret-moon-btn');
+      let firstPageClickSent = false;
+      document.addEventListener('click', event => {
+        if (firstPageClickSent || (moon && moon.contains(event.target))) return;
+        firstPageClickSent = true;
+        sendAction('enable');
+      });
+    }
+
+    window.lumensBackgroundMusic = {
+      enable: () => sendAction('enable'),
+      play: () => sendAction('play'),
+      stop: () => sendAction('stop'),
+      toggle: () => sendAction('toggle')
+    };
     return;
   }
 
@@ -118,6 +135,18 @@
     if (action === 'play') playMusic();
     else if (action === 'enable') enableMusic();
     else if (action === 'stop') stopMusic();
+    else if (action === 'toggle') {
+      if (stopRequested) playMusic();
+      else if (!userEnabledMusic) enableMusic();
+      else stopMusic();
+    }
+  };
+
+  window.lumensBackgroundMusic = {
+    enable: enableMusic,
+    play: playMusic,
+    stop: stopMusic,
+    toggle: () => runAction('toggle')
   };
 
   if (frame) {
@@ -134,6 +163,14 @@
         else stopMusic();
       });
     }
+  } else if (!logo) {
+    const moon = document.getElementById('secret-moon-btn');
+    let firstPageClickSent = false;
+    document.addEventListener('click', event => {
+      if (firstPageClickSent || (moon && moon.contains(event.target))) return;
+      firstPageClickSent = true;
+      enableMusic();
+    });
   }
 
   if (logo) bindLogoControls(runAction);

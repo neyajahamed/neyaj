@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Podium Management System</title>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body {
+      font-family: "Poppins", Arial;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 15px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    .main-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .main-buttons button {
+      padding: 12px 25px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: 200;
+    }
+
+    .btn-add {
+      background: #007bff;
+    }
+
+    .btn-history {
+      background: #28a745;
+    }
+
+    .section {
+      display: none;
+      background: rgb(209, 236, 243);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      max-width: 1920px;
+      margin: 0 auto;
+    }
+
+    /* ORIGINAL GRID DESIGN RESTORED */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(800px, 1fr));
+      gap: 15px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    input,
+    select {
+      padding: 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* ORIGINAL ACTION GROUP RESTORED */
+    .action-group {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .save-btn {
+      background: #00ff4c;
+      color: #000;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex: 2;
+      font-weight: bold;
+    }
+
+    .reset-btn {
+      background: #cf2610;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-top: 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1300px;
+    }
+
+    th,
+    td {
+      border: 1px solid #070707;
+      padding: 10px;
+      font-size: 16px;
+      text-align: left;
+    }
+
+    th {
+      background: #0d6efd;
+      color: #000;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+
+    .edit-btn {
+      background: #ffc107;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    /* SEARCH BAR (STICKY KEPT FOR FUNCTIONALITY) */
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #eee;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .clear-btn {
+      background: #dc3545;
+      color: #000;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Podium Management System</h1>
+
+  <div class="main-buttons">
+    <button class="btn-add" onclick="showSection('addSection')">➕ Add New Entry</button>
+    <button class="btn-history" onclick="showSection('historySection')">📜 View History</button>
+  </div>
+
+  <div id="addSection" class="section">
+    <h2 id="formHeader">Add New Podium</h2>
+
+    <div class="grid">
+      <div><label>Company Name</label><input id="company" type="text" /></div>
+      <div><label>Date</label><input id="date" type="date" /></div>
+
+      <div>
+        <label>Reference By</label>
+        <select id="reference">
+          <option value="">Select Reference</option>
+          <option>Raman Sir</option>
+          <option>Vinod Sir</option>
+          <option>Anil Sir</option>
+          <option>Shubhra Ma'am</option>
+          <option>Neeraj Sir</option>
+          <option>Probhjot Sir</option>
+          <option>Ravindra Sir</option>
+          <option>Neyaj</option>
+          <option>Vivek</option>
+        </select>
+      </div>
+
+      <div><label>Podium Model No</label><input id="model" type="text" /></div>
+      <div><label>Podium Serial No</label><input id="serial" type="text" /></div>
+
+      <div>
+        <label>Matrix Type</label>
+        <select id="matrixType">
+          <option>Please Select</option>
+          <option>N/A</option>
+          <option>No Matrix</option>
+          <option>CYP CPLUS-V4H2HA</option>
+          <option>CYP CPLUS-V32USBC</option>
+          <option>Chinese Matrix</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Podium Tilt Type</label>
+        <select id="podiumTiltType">
+          <option>Please Select</option>
+          <option>Motorized tilt</option>
+          <option>Not motorized tilt</option>
+          <option>Hight Urgestable with motorized tilt</option>
+          <option>Hight Urgestable or motorized tilt  with 32" display </option>
+          <option>Hight Urgestable withouth motorized tilt</option>
+          <option>Hight Urgestable withouth motorized tilt with 32" Display</option>
+          <option>Withouth Hight Urgestable with motorized tilt</option>
+          <option>Withouth Hight Urgestable withouth motorized tilt</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Monitor</label>
+        <select id="monitor">
+          <option>Please Select</option>
+          <option>No Monitor</option>
+          <option>22" AHA ALTM222WD</option>
+          <option>22" Amplimic IM2150</option>
+          <option>22" Viewsonic TD2230</option>
+          <option>22" Parblo Cost-22</option>
+          <option>22" Acer</option>
+          <option>22" LG</option>
+          <option>22" Wacome</option>
+          <option>24" Wacome </option>
+          <option>24" Ideo Hub </option>
+          <option>24" AHA Neo Simpo Digital Podium ISP-2419E</option>
+          <option>32" Display Samsung </option>
+          <option>32" Display with 22" Amplimic Monitor</option>
+          <option>32" Display with 22" AHA Monitor</option>
+          <option>32" Display with 22" Viewsonic Monitor</option>
+          <option>32" Display with 22" Acer Monitor</option>
+          <option>32" Display with 22" LG Monitor</option>
+          <option>32" Display with 22" Wacome Monitor</option>
+          <option>32" Display with 24" AHA Neo Simpo Digital Podium ISP-2419E</option>
+          <option>Other</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Face Plate</label>
+        <select id="faceplate">
+          <option>Please Select</option>
+          <option>N/A</option>
+          <option>2x HDMI, 2x USB,1x LAN, 1x Power socket,1x ON\OFF Switch,1x 7Port PDU</option>
+          <option>2x HDMI, 2x USB,1X VGA, 1X Audio 1x Power socket, 1x ON\oFF Switch,1x 7Port PDU</option>
+          <option>1x HDMI, 2x USB,1x LAN, 1X VGA, 1X Audio 1x Power socket,1x ON\oFF Switch,1x 7Port PDU</option>
+          <option>1x HDMI, 2x USB,1X C-USB, 1x LAN, 1x Power socket, 1x ON\oFF Switch,1x 7Port PDU</option>
+          <option>1x HDMI, 2x USB,1x LAN, 1X VGA, 1X Audio, 1x Power socket,1x ON\oFF Switch,1x 7Port PDU</option>
+          <option>1x HDMI, 2x USB,1x LAN, 1X C-USB,1X VGA,1X Audio, 1x Power socket,1x ON\OFF Switch,1x 7Port PDU
+          </option>
+          <option>2x HDMI, 2x USB,1x LAN, 1x Power socket,1x ON\OFF Switch,1x 5Port PDU</option>
+          <option>1x HDMI, 2x USB,1x C-USB, 1x Power socket,1x ON\OFF Switch, 1x 5-Port PDU</option>
+          <option>ONLY PDU 7 Port </option>
+          <option>ONLY PDU 5 Port </option>
+          <option>Cable Cubby</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Mic Socket</label>
+        <select id="mic">
+          <option>Please Select</option>
+          <option>No Mic socket</option>
+          <option>1x Mic Socket</option>
+          <option>2x Mic Socket</option>
+        </select>
+      </div>
+
+      <div><label>Accessories</label><input id="accessories" type="text" /></div>
+      <div><label>Qty</label><input id="qty" type="number" value="1" /></div>
+    </div>
+
+    <div class="action-group">
+      <button id="submitBtn" class="save-btn" onclick="saveData()">💾 Save Record</button>
+      <button class="reset-btn" onclick="resetForm()">🔄 Reset</button>
+    </div>
+  </div>
+
+  <div id="historySection" class="section">
+    <h2>Making History (Latest on Top)</h2>
+
+    <div class="search-bar">
+      <input type="text" id="sSerial" placeholder="Search Serial..." oninput="applyFilters()" />
+      <input type="text" id="sCompany" placeholder="Search Company..." oninput="applyFilters()" />
+      <select id="sRef" onchange="applyFilters()">
+        <option value="">All References</option>
+        <option>Raman Sir</option>
+        <option>Vinod Sir</option>
+        <option>Anil Sir</option>
+        <option>Neeraj Sir</option>
+        <option>Probhjot Sir</option>
+        <option>Ravindra Sir</option>
+        <option>Shubhra Ma'am</option>
+        <option>Neyaj</option>
+        <option>Vivek</option>
+      </select>
+      <button class="clear-btn" onclick="clearFilters()">✖ Clear</button>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Company Name</th>
+            <th>Making Date</th>
+            <th>Reference By</th>
+            <th>Model No</th>
+            <th>Serial No</th>
+            <th>Matrix Type</th>
+            <th> Podium Tilt Type</th>
+            <th>Monitor Make</th>
+            <th>Face Plate Type</th>
+            <th>Mic Socket</th>
+            <th>Accessories</th>
+            <th>Qty</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5RttzyI2cQgGaQ-LwydhgTenukGeqMjmvYL7riFGzFj70oyREqM3P-VXUzMntm03YgA/exec";
+    let rowsData = [];
+    let editIndex = null;
+
+    document.getElementById('date').valueAsDate = new Date();
+
+    function showSection(id) {
+      addSection.style.display = 'none';
+      historySection.style.display = 'none';
+      document.getElementById(id).style.display = 'block';
+      if (id === 'historySection') loadData();
+    }
+
+    function resetForm() {
+      document.querySelectorAll('#addSection input,#addSection select')
+        .forEach(i => i.tagName === "SELECT" ? i.selectedIndex = 0 : i.value = "");
+      date.valueAsDate = new Date();
+      editIndex = null;
+      formHeader.innerText = "Add New Podium";
+      submitBtn.innerText = "💾 Save Record";
+    }
+
+    function loadData() {
+      fetch(SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+          rowsData = data.map((item, idx) => ({ ...item, originalIndex: idx }));
+          rowsData.sort((a, b) => b.originalIndex - a.originalIndex);
+          renderTable(rowsData);
+        });
+    }
+
+    function renderTable(data) {
+      tableBody.innerHTML = "";
+      data.forEach(r => {
+        let d = new Date(r.date);
+        let displayDate = isNaN(d) ? r.date : d.toLocaleDateString('en-GB');
+
+        tableBody.innerHTML += `
+<tr>
+<td>${r.company || ''}</td>
+<td>${displayDate}</td>
+<td>${r.reference || ''}</td>
+<td>${r.model || ''}</td>
+<td>${r.serial || ''}</td>
+<td>${r.matrixType || ''}</td>
+<td>${r.podiumTiltType || ''}</td>
+<td>${r.monitor || ''}</td>
+<td>${r.faceplate || ''}</td>
+<td>${r.mic || ''}</td>
+<td>${r.accessories || ''}</td>
+<td>${r.qty || ''}</td>
+<td><button class="edit-btn" onclick="editRow(${r.originalIndex})">✏️ Edit</button></td>
+</tr>`;
+      });
+    }
+
+    function applyFilters() {
+      const sVal = sSerial.value.toLowerCase().trim();
+      const cVal = sCompany.value.toLowerCase().trim();
+      const rVal = sRef.value.toLowerCase().trim();
+
+      const filtered = rowsData.filter(r => {
+        const serial = (r.serial || "").toString().toLowerCase().trim();
+        const company = (r.company || "").toString().toLowerCase().trim();
+        const reference = (r.reference || "").toString().toLowerCase().trim();
+
+        return serial.includes(sVal)
+          && company.includes(cVal)
+          && (rVal === "" || reference.includes(rVal));
+      });
+
+      renderTable(filtered);
+    }
+
+    function clearFilters() {
+      sSerial.value = "";
+      sCompany.value = "";
+      sRef.value = "";
+      renderTable(rowsData);
+    }
+
+    function saveData() {
+      const formData = {
+        company: company.value,
+        date: date.value,
+        reference: reference.value,
+        model: model.value,
+        serial: serial.value,
+        matrixType: matrixType.value,
+        podiumTiltType: podiumTiltType.value,
+        monitor: monitor.value,
+        faceplate: faceplate.value,
+        mic: mic.value,
+        accessories: accessories.value,
+        qty: qty.value,
+        action: editIndex !== null ? "edit" : "save",
+        index: editIndex
+      };
+
+      fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams(formData) })
+        .then(() => {
+          Swal.fire("Saved!", "Success", "success");
+          resetForm();
+          showSection('historySection');
+        });
+    }
+
+    function editRow(idx) {
+      const r = rowsData.find(x => x.originalIndex === idx);
+      if (!r) return;
+      company.value = r.company || "";
+      date.value = r.date || "";
+      reference.value = r.reference || "";
+      model.value = r.model || "";
+      serial.value = r.serial || "";
+      matrixType.value = r.matrixType || "Please Select";
+      podiumTiltType.value = r.podiumTiltType || "Please Select";
+      monitor.value = r.monitor || "Please Select";
+      faceplate.value = r.faceplate || "Please Select";
+      mic.value = r.mic || "Please Select";
+      accessories.value = r.accessories || "";
+      qty.value = r.qty || 1;
+
+      editIndex = idx;
+      formHeader.innerText = "Edit Record";
+      submitBtn.innerText = "✏️ Update Data";
+      showSection('addSection');
+    }
+
+    showSection('addSection');
+  </script>
+
+</body>
+
+</html>

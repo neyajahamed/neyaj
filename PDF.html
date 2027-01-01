@@ -500,8 +500,6 @@
     <a class="page-back" href="command%20finder.html" aria-label="Back to Command Finder">← Back</a>
 
     <!-- Background Audio System -->
-    <audio id="bg-audio"></audio>
-
     <!-- 3D Universe System -->
     <canvas id="bg-canvas"></canvas>
     <div class="moon-glow"></div>
@@ -519,12 +517,9 @@
             <p>यहाँ हर रिश्ता, हर दोस्ती फायदे की छांव हैं। सावधान रहना इस भीड़ में हर कोई अपना नहीं, मतलब की इस
                 दुनिया में, वفاदारी बस एक सपना hai। Neyaj Bhai</p>
             <div class="login-box">
-                <h2>System Access</h2>
-                <input type="password" id="pass-input" placeholder="Enter Password...">
-                <br>
-                <button onclick="checkPassword()">Access Dashboard</button>
-                <p id="error-msg" style="color: #ef4444; margin-top: 15px; display: none; font-weight: bold;">Oy Pagal!
-                    Password Wrong Hai.</p>
+                <h2>Sign in required</h2>
+                <p>Sign in through Command Finder to open this dashboard.</p>
+                <button onclick="window.location.href='command%20finder.html'">Open Command Finder</button>
             </div>
         </div>
     </div>
@@ -540,47 +535,47 @@
         </div>
         <div class="sidebar-menu-list">
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Stock/Main.html'); closeRightMenu();">
+                onclick="loadPage('Stock/Main.html'); closeRightMenu();">
                 📦 Product Stock Inventory
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Stock/new.html'); closeRightMenu();">
+                onclick="loadPage('Stock/new.html'); closeRightMenu();">
                 🏷️  Add Product Inventory
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Warranty%20status.html'); closeRightMenu();">
+                onclick="loadPage('Warranty%20status.html'); closeRightMenu();">
                 🛡️ Warranty Status
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Case%20Locking%20System%20Or%20BOQ%20making%20Systems/BOQ%20Design%20System.html'); closeRightMenu();">
+                onclick="loadPage('Case%20Locking%20System%20Or%20BOQ%20making%20Systems/BOQ%20Design%20System.html'); closeRightMenu();">
                 📋 BOQ System
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/nit.html'); closeRightMenu();">
+                onclick="loadPage('nit.html'); closeRightMenu();">
                 📜 Challan
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Convence.html'); closeRightMenu();">
+                onclick="loadPage('Convence.html'); closeRightMenu();">
                 🚗 Conveyance
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Case%20Locking%20System%20Or%20BOQ%20making%20Systems/Case%20Locking%20System.html'); closeRightMenu();">
+                onclick="loadPage('Case%20Locking%20System%20Or%20BOQ%20making%20Systems/Case%20Locking%20System.html'); closeRightMenu();">
                 🔒 Case Lock System
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/SparePartsPriceList.html'); closeRightMenu();">
+                onclick="loadPage('Prise%20list/Prise%20list.html'); closeRightMenu();">
                 ⚙️ Spare Parts Price List
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/sad/sd.html'); closeRightMenu();">
+                onclick="loadPage('sad/sd.html'); closeRightMenu();">
                 ⚙️ Installation or Issue & Site Inspection Report
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Music%20Player.html'); closeRightMenu();">
+                onclick="toggleBackgroundMusic(); closeRightMenu();">
                 Music
             </div>
             <div class="sidebar-item"
-                onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Scheduler/g%20cld.html'); closeRightMenu();">
+                onclick="loadPage('Scheduler/g%20cld.html'); closeRightMenu();">
                  ⚙️ Scheduler
             </div>
         </div>
@@ -594,11 +589,11 @@
             <div class="nav-links">
                 <button class="nav-btn home-link" onclick="goHome()">🏠 HOME</button>
                 <button class="nav-btn repair-btn"
-                    onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Repair/Repair.1.html')">REPAIR</button>
+                    onclick="loadPage('Repair/Repair.1.html')">REPAIR</button>
                 <button class="nav-btn commands-btn"
-                    onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Index.html')">COMMANDS</button>
+                    onclick="loadPage('command%20finder.html')">COMMANDS</button>
                 <button class="nav-btn podium-btn"
-                    onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Pod/Podium.html')">PODIUM</button>
+                    onclick="loadPage('Pod/Podium.html')">PODIUM</button>
 
                 <!-- ☰ Side Menu Toggle Button -->
                 <button class="right-menu-toggle" onclick="toggleRightMenu()">☰ MENU</button>
@@ -616,15 +611,15 @@
 
             <!-- Home Grid -->
             <div class="home-grid">
-                <div class="card" onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Repair/Repair.1.html')">
+                <div class="card" onclick="loadPage('Repair/Repair.1.html')">
                     <span class="tag tag-repair">Repair</span>
                     <h3>Repairing System</h3>
                 </div>
-                <div class="card" onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Index.html')">
+                <div class="card" onclick="loadPage('command%20finder.html')">
                     <span class="tag tag-cmd">Commands</span>
                     <h3>Lumens & Others</h3>
                 </div>
-                <div class="card" onclick="loadPage('file:///D:/New/Postman/LUMENS/LUMENS/Pod/Podium.html')">
+                <div class="card" onclick="loadPage('Pod/Podium.html')">
                     <span class="tag tag-pod">Podium</span>
                     <h3>Podium System</h3>
                 </div>
@@ -647,40 +642,15 @@
             document.getElementById('sidebarOverlay').classList.remove('active');
         }
 
-        // --- 🎵 8-Track Auto Recycling BGM System ---
-        const playlist = [
-            "file:///D:/New/Postman/LUMENS/LUMENS/SYA.mp3",
-            "file:///D:/New/Postman/LUMENS/LUMENS/temeri.mp3",
-            "file:///D:/New/Postman/LUMENS/LUMENS/bgm3.mp3",
-            "file:///D:/New/Postman/LUMENS/LUMENS/bgm4.mp3",
-            "file:///D:/New/Postman/LUMENS/LUMENS/bgm5.mp3",
-            "file:///D:/New/Postman/LUMENS/LUMENS/bgm6.mp3",
-            "file:///D:/New/Postman/LUMENS/LUMENS/bgm7.mp3",
-            "file:///D:/New/Postman/LUMENS/LUMENS/bgm8.mp3"
-        ];
-
-        let currentTrackIndex = 0;
-        const myAudio = document.getElementById('bg-audio');
-
-        function loadTrack(index) {
-            currentTrackIndex = index;
-            myAudio.src = playlist[currentTrackIndex];
-            myAudio.volume = 0.6;
+        function toggleBackgroundMusic() {
+            if (window.lumensBackgroundMusic) {
+                window.lumensBackgroundMusic.toggle();
+            }
         }
 
-        // Auto Next Track on Song End (No Recycling Bug)
-        myAudio.addEventListener('ended', () => {
-            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
-            loadTrack(currentTrackIndex);
-            myAudio.play();
-        });
-
-        // Chand Par Click Karne Par Mute / Unmute (Play / Pause) Toggle
         function toggleAudioByMoon() {
-            if (myAudio.paused) {
-                myAudio.play().catch(e => console.log("Play error: ", e));
-            } else {
-                myAudio.pause();
+            if (window.lumensBackgroundMusic) {
+                window.lumensBackgroundMusic.toggle();
             }
         }
 
@@ -893,18 +863,13 @@
         document.addEventListener('visibilitychange', updateAnimationState);
         updateAnimationState();
 
-        // Password & Login Logic (Audio starts ONLY AFTER LOGIN)
-        function checkPassword() {
-            if (document.getElementById('pass-input').value === "Neyaj@123") {
-                document.getElementById('password-overlay').style.display = "none";
-                document.getElementById('main-wrapper').style.display = "block";
+        const AUTH_SESSION_KEY = 'commandFinderAuthenticated';
+        const passwordOverlay = document.getElementById('password-overlay');
+        const mainWrapper = document.getElementById('main-wrapper');
 
-                // Start BGM track 1 after successful login
-                loadTrack(0);
-                myAudio.play().catch(e => console.log("Autoplay issue:", e));
-            } else {
-                document.getElementById('error-msg').style.display = "block";
-            }
+        if (sessionStorage.getItem(AUTH_SESSION_KEY) === 'true') {
+            passwordOverlay.style.display = "none";
+            mainWrapper.style.display = "block";
         }
 
         function loadPage(url) {
@@ -923,17 +888,19 @@
             updateAnimationState();
         }
 
-        // Logout Function - Completely Stops Audio
         function logout() {
-            myAudio.pause();
-            myAudio.currentTime = 0;
-            location.reload();
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            if (window.parent !== window) {
+                const toolFrame = window.parent.document.getElementById('toolFrame');
+                if (toolFrame) {
+                    toolFrame.src = 'command%20finder.html';
+                    return;
+                }
+            }
+            window.location.href = 'command%20finder.html';
         }
-
-        document.getElementById('pass-input').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') checkPassword();
-        });
     </script>
+    <script src="assets/background-music.js"></script>
 </body>
 
 </html>

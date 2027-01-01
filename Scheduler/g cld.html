@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduler</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4338ca;
+            --accent: #10b981;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --shadow: 0 20px 40px rgba(99, 102, 241, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px 15px;
+        }
+
+        .scrolling-banner {
+            background: linear-gradient(90deg, #4338ca, #6366f1, #10b981);
+            color: #ffffff;
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+
+        .card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            background: #ffffff;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .days-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            background: #ffffff;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        .day-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            background: #f1f5f9;
+        }
+
+        .day-label input {
+            width: auto;
+            accent-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent), #059669);
+            color: white;
+            margin-top: 24px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .rule-actions {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .rule-actions .btn {
+            flex: 1;
+            width: auto;
+        }
+
+        .table-container {
+            margin-top: 24px;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #334155;
+            padding: 12px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 12px 14px;
+            font-size: 13px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .badge {
+            background: #e0e7ff;
+            color: var(--primary-dark);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .del-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 6px;
+        }
+
+        .del-box {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .span-2,
+            .full-width {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .span-2,
+            .full-width {
+                grid-column: span 1;
+            }
+
+            .days-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="scrolling-banner">
+        <marquee behavior="scroll" direction="left" scrollamount="5">
+            ⚠️ Important Note: Please select **Asia/Kolkata** Timezone and ensure **"Scan to PC"** (Network Time Sync)
+            is completed on your device before generating and uploading the .ics file!
+        </marquee>
+    </div>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>Scheduler</h1>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🌐 Device Timezone Configuration</div>
+            <label for="timezone">Select Timezone (Must match Device Settings)</label>
+            <select id="timezone" style="max-width: 400px;">
+                <option value="Asia/Kolkata" selected>India Standard Time - Asia/Kolkata (IST)</option>
+                <option value="Asia/Dubai">UAE - Dubai</option>
+                <option value="Asia/Singapore">Singapore</option>
+                <option value="Asia/Tokyo">Japan - Tokyo</option>
+                <option value="America/New_York">USA - New York</option>
+                <option value="Europe/London">UK - London</option>
+            </select>
+        </div>
+
+        <div class="card">
+            <div class="card-title">📅 Add New Schedule Rule</div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="subject">Subject Name</label>
+                    <input type="text" id="subject" placeholder="Enter Subject Name">
+                </div>
+
+                <div class="field">
+                    <label for="teacher">Instructor / Teacher</label>
+                    <input type="text" id="teacher" placeholder="Enter Teacher Name">
+                </div>
+
+                <div class="field">
+                    <label for="location">Room / Location</label>
+                    <input type="text" id="location" placeholder="Enter Room / Location">
+                </div>
+
+                <div class="field">
+                    <label for="title">Topic / Description</label>
+                    <input type="text" id="title" placeholder="Enter Topic or Description">
+                </div>
+
+                <div class="field">
+                    <label for="recurrenceType">Frequency Mode</label>
+                    <select id="recurrenceType" onchange="toggleFields()">
+                        <option value="single">One Day (Single Date)</option>
+                        <option value="week_every_day">1 Week - Every Day</option>
+                        <option value="month_every_day">1 Month - Every Day</option>
+                        <option value="year_every_day">1 Year - Every Day</option>
+                        <option value="lifetime_every_day">Every Day for 10 Years</option>
+                        <option value="weekly_custom">Every Selected Day for 10 Years</option>
+                        <option value="selected_days_year">Every Selected Day for 1 Year</option>
+                        <option value="selected_days_month">Every Selected Day for 1 Month</option>
+                        <option value="custom_range">Custom Date Range (User Defined)</option>
+                    </select>
+                </div>
+
+                <div class="field" id="singleDateField" style="display:none;">
+                    <label for="singleDate">Target Date</label>
+                    <input type="date" id="singleDate">
+                </div>
+
+                <div class="field span-2" id="customRangeField" style="display:none;">
+                    <div style="display:flex; gap:10px;">
+                        <div style="flex:1;">
+                            <label for="customStartDate">Start Date</label>
+                            <input type="date" id="customStartDate">
+                        </div>
+                        <div style="flex:1;">
+                            <label for="customEndDate">End Date</label>
+                            <input type="date" id="customEndDate">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field full-width" id="daysFieldBox" style="display:none;">
+                    <label>Active Days of the Week</label>
+                    <div class="days-container">
+                        <label class="day-label"><input type="checkbox" class="day-checkbox" value="MO"
+                                checked>Mon</label>
+                        <label class="day-label"><input type="checkbox" class="day-checkbox" value="TU"
+                                checked>Tue</label>
+                        <label class="day-label"><input type="checkbox" class="day-checkbox" value="WE"
+                                checked>Wed</label>
+                        <label class="day-label"><input type="checkbox" class="day-checkbox" value="TH"
+                                checked>Thu</label>
+                        <label class="day-label"><input type="checkbox" class="day-checkbox" value="FR"
+                                checked>Fri</label>
+                        <label class="day-label"><input type="checkbox" class="day-checkbox" value="SA">Sat</label>
+                        <label class="day-label"><input type="checkbox" class="day-checkbox" value="SU">Sun</label>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="startTime">Start Time</label>
+                    <input type="time" id="startTime" value="09:00">
+                </div>
+
+                <div class="field">
+                    <label for="closingTime">End Time</label>
+                    <input type="time" id="closingTime" value="10:00">
+                </div>
+
+                <div class="field rule-actions">
+                    <button class="btn btn-primary" id="saveScheduleButton" onclick="addScheduleItem()">+ Add
+                        Rule</button>
+                    <button class="del-btn" id="cancelEditButton" onclick="cancelEdit()"
+                        style="display:none;">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                        <th>Mode</th>
+                        <th>Time</th>
+                        <th style="text-align:center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTableBody">
+                    <tr>
+                        <td colspan="5" class="del-box">No schedule added yet. Create one above!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <button class="btn btn-success" onclick="downloadICSFile()">📥 Download Calendar File (.ics)</button>
+
+    </div>
+
+    <script>
+        let scheduleList = [];
+        let editingItemId = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = getDateInTimezone(document.getElementById('timezone').value);
+            document.getElementById('singleDate').value = today;
+            document.getElementById('customStartDate').value = today;
+            document.getElementById('customEndDate').value = today;
+            toggleFields();
+        });
+
+        function toggleFields() {
+            const type = document.getElementById('recurrenceType').value;
+            document.getElementById('singleDateField').style.display = (type === 'single') ? 'block' : 'none';
+            document.getElementById('customRangeField').style.display = (type === 'custom_range') ? 'block' : 'none';
+
+            // Checkbox visibility check for custom selected days modes
+            const showDays = ['weekly_custom', 'selected_days_year', 'selected_days_month'].includes(type);
+            document.getElementById('daysFieldBox').style.display = showDays ? 'block' : 'none';
+        }
+
+        function format12Hour(timeStr) {
+            if (!timeStr) return '';
+            const [h, m] = timeStr.split(':').map(Number);
+            const suf = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 === 0 ? 12 : h % 12;
+            return `${h12}:${String(m).padStart(2, '0')} ${suf}`;
+        }
+
+        function addScheduleItem() {
+            const subject = document.getElementById('subject').value.trim();
+            const teacher = document.getElementById('teacher').value.trim();
+            const location = document.getElementById('location').value.trim();
+            const title = document.getElementById('title').value.trim();
+            const recurrenceType = document.getElementById('recurrenceType').value;
+            const startTime = document.getElementById('startTime').value;
+            const closingTime = document.getElementById('closingTime').value;
+
+            if (!subject || !teacher || !location) {
+                alert('Please fill in Subject, Teacher, and Location fields.');
+                return;
+            }
+
+            if (!/^\d{2}:\d{2}$/.test(startTime) || !/^\d{2}:\d{2}$/.test(closingTime)) {
+                alert('Please enter a valid start and end time.');
+                return;
+            }
+
+            if (recurrenceType === 'single' && !document.getElementById('singleDate').value) {
+                alert('Please select a target date.');
+                return;
+            }
+
+            if (recurrenceType === 'custom_range') {
+                const startDate = document.getElementById('customStartDate').value;
+                const endDate = document.getElementById('customEndDate').value;
+                if (!startDate || !endDate || endDate < startDate) {
+                    alert('Please select a valid custom date range.');
+                    return;
+                }
+            }
+
+            if (['weekly_custom', 'selected_days_year', 'selected_days_month'].includes(recurrenceType) &&
+                !document.querySelector('.day-checkbox:checked')) {
+                alert('Please select at least one active day.');
+                return;
+            }
+
+            const item = {
+                id: Date.now(),
+                subject, teacher, location, title,
+                recurrenceType,
+                singleDate: document.getElementById('singleDate').value,
+                customStartDate: document.getElementById('customStartDate').value,
+                customEndDate: document.getElementById('customEndDate').value,
+                days: Array.from(document.querySelectorAll('.day-checkbox:checked')).map(cb => cb.value),
+                startTime, closingTime
+            };
+
+            if (editingItemId === null) {
+                scheduleList.push(item);
+                alert('Schedule successfully added!');
+            } else {
+                item.id = editingItemId;
+                scheduleList = scheduleList.map(existingItem => existingItem.id === editingItemId ? item : existingItem);
+                finishEditing();
+                alert('Schedule successfully updated!');
+            }
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('scheduleTableBody');
+            if (!scheduleList.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="del-box">No schedule added yet. Create one above!</td></tr>';
+                return;
+            }
+
+            const modeLabels = {
+                'single': 'One Day',
+                'week_every_day': '1 Week (Every Day)',
+                'month_every_day': '1 Month (Every Day)',
+                'year_every_day': '1 Year (Every Day)',
+                'lifetime_every_day': 'Every Day for 10 Years',
+                'weekly_custom': 'Selected Days for 10 Years',
+                'selected_days_year': 'Selected Days for 1 Year',
+                'selected_days_month': 'Selected Days for 1 Month',
+                'custom_range': 'Custom Date Range'
+            };
+
+            tbody.innerHTML = scheduleList.map(item => `
+                <tr>
+                    <td><strong>${item.subject}</strong><br><small style="color:#64748b">${item.location}</small></td>
+                    <td>${item.teacher}</td>
+                    <td><span class="badge">${modeLabels[item.recurrenceType]}</span></td>
+                    <td>${format12Hour(item.startTime)} - ${format12Hour(item.closingTime)}</td>
+                    <td style="text-align:center;"><button class="edit-btn" onclick="editItem(${item.id})">Edit</button><button class="del-btn" onclick="removeItem(${item.id})">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function editItem(id) {
+            const item = scheduleList.find(schedule => schedule.id === id);
+            if (!item) return;
+
+            editingItemId = id;
+            document.getElementById('subject').value = item.subject;
+            document.getElementById('teacher').value = item.teacher;
+            document.getElementById('location').value = item.location;
+            document.getElementById('title').value = item.title;
+            document.getElementById('recurrenceType').value = item.recurrenceType;
+            document.getElementById('singleDate').value = item.singleDate;
+            document.getElementById('customStartDate').value = item.customStartDate;
+            document.getElementById('customEndDate').value = item.customEndDate;
+            document.getElementById('startTime').value = item.startTime;
+            document.getElementById('closingTime').value = item.closingTime;
+            document.querySelectorAll('.day-checkbox').forEach(checkbox => {
+                checkbox.checked = item.days.includes(checkbox.value);
+            });
+
+            toggleFields();
+            document.getElementById('saveScheduleButton').textContent = 'Update Rule';
+            document.getElementById('cancelEditButton').style.display = 'inline-block';
+            document.getElementById('subject').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('subject').focus();
+        }
+
+        function cancelEdit() {
+            finishEditing();
+        }
+
+        function finishEditing() {
+            editingItemId = null;
+            document.getElementById('saveScheduleButton').textContent = '+ Add Rule';
+            document.getElementById('cancelEditButton').style.display = 'none';
+        }
+
+        function removeItem(id) {
+            scheduleList = scheduleList.filter(i => i.id !== id);
+            if (editingItemId === id) finishEditing();
+            renderTable();
+        }
+
+        function getDateInTimezone(timezone) {
+            const parts = new Intl.DateTimeFormat('en', {
+                timeZone: timezone,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            }).formatToParts(new Date());
+            const dateParts = Object.fromEntries(parts.map(part => [part.type, part.value]));
+            return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+        }
+
+        function addDaysToDate(dateStr, days) {
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const date = new Date(Date.UTC(year, month - 1, day + days));
+            return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+        }
+
+        function addDatePeriod(dateStr, period, amount) {
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const targetMonthIndex = year * 12 + month - 1 + (period === 'year' ? amount * 12 : amount);
+            const targetYear = Math.floor(targetMonthIndex / 12);
+            const targetMonth = targetMonthIndex % 12 + 1;
+            const lastDay = new Date(Date.UTC(targetYear, targetMonth, 0)).getUTCDate();
+            return `${targetYear}-${String(targetMonth).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
+        }
+
+        function firstSelectedDate(dateStr, days) {
+            const selectedDays = new Set(days);
+            const dayNames = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+            for (let offset = 0; offset < 7; offset++) {
+                const candidate = addDaysToDate(dateStr, offset);
+                const [year, month, day] = candidate.split('-').map(Number);
+                if (selectedDays.has(dayNames[new Date(Date.UTC(year, month - 1, day)).getUTCDay()])) {
+                    return candidate;
+                }
+            }
+            return dateStr;
+        }
+
+        function getOccurrenceSeries(item, timezone) {
+            const today = getDateInTimezone(timezone);
+            let startDate = today;
+            let endDate = today;
+            let frequency = null;
+            let byDay = null;
+
+            if (item.recurrenceType === 'single') {
+                startDate = item.singleDate;
+            } else if (item.recurrenceType === 'week_every_day') {
+                endDate = addDaysToDate(today, 6);
+                frequency = 'DAILY';
+            } else if (item.recurrenceType === 'month_every_day') {
+                endDate = addDaysToDate(today, 29);
+                frequency = 'DAILY';
+            } else if (item.recurrenceType === 'year_every_day') {
+                endDate = addDatePeriod(today, 'year', 1);
+                frequency = 'DAILY';
+            } else if (item.recurrenceType === 'lifetime_every_day') {
+                endDate = addDatePeriod(today, 'year', 10);
+                frequency = 'DAILY';
+            } else if (item.recurrenceType === 'weekly_custom') {
+                endDate = addDatePeriod(today, 'year', 10);
+                startDate = firstSelectedDate(today, item.days);
+                frequency = 'WEEKLY';
+                byDay = item.days;
+            } else if (item.recurrenceType === 'selected_days_year' || item.recurrenceType === 'selected_days_month') {
+                startDate = firstSelectedDate(today, item.days);
+                const period = item.recurrenceType === 'selected_days_year' ? 'year' : 'month';
+                endDate = addDatePeriod(today, period, 1);
+                frequency = 'WEEKLY';
+                byDay = item.days;
+            } else if (item.recurrenceType === 'custom_range') {
+                startDate = item.customStartDate;
+                endDate = item.customEndDate;
+                frequency = 'DAILY';
+            }
+
+            const recurrence = frequency
+                ? `FREQ=${frequency};${byDay ? `BYDAY=${byDay.join(',')};` : ''}UNTIL=${formatLocalDateTime(endDate, item.startTime)}`
+                : null;
+
+            return { startDate, endDate, recurrence };
+        }
+
+        function formatLocalDateTime(dateStr, timeStr) {
+            const [year, month, day] = dateStr.split('-');
+            const [hour, minute] = timeStr.split(':');
+            return `${year}${month}${day}T${hour}${minute}00`;
+        }
+
+        function escapeIcsText(value) {
+            return value.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+        }
+
+        function foldIcsLine(line) {
+            const encoder = new TextEncoder();
+            let folded = '';
+            let currentLength = 0;
+
+            for (const character of line) {
+                const characterLength = encoder.encode(character).length;
+                if (currentLength + characterLength > 75) {
+                    folded += '\r\n ';
+                    currentLength = 1;
+                }
+                folded += character;
+                currentLength += characterLength;
+            }
+
+            return folded;
+        }
+
+        function generateIcsContents() {
+            const tz = document.getElementById('timezone').value;
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            const events = [];
+
+            scheduleList.forEach(item => {
+                const { startDate, recurrence } = getOccurrenceSeries(item, tz);
+                const eventEndDate = item.closingTime <= item.startTime ? addDaysToDate(startDate, 1) : startDate;
+                events.push([
+                    'BEGIN:VEVENT',
+                    `UID:${item.id}-lumens@device`,
+                    `DTSTAMP:${stamp}`,
+                    `DTSTART:${formatLocalDateTime(startDate, item.startTime)}`,
+                    `DTEND:${formatLocalDateTime(eventEndDate, item.closingTime)}`,
+                    ...(recurrence ? [`RRULE:${recurrence}`] : []),
+                    `SUMMARY:${escapeIcsText(item.subject)}`,
+                    `LOCATION:${escapeIcsText(item.location)}`,
+                    `DESCRIPTION:Instructor: ${escapeIcsText(item.teacher)} | Topic: ${escapeIcsText(item.title)}`,
+                    'END:VEVENT'
+                ].join('\r\n'));
+            });
+
+            const lines = [
+                'BEGIN:VCALENDAR',
+                'PRODID:-//Lumens Pro Scheduler//EN',
+                'VERSION:2.0',
+                ...events,
+                'END:VCALENDAR'
+            ];
+
+            return [{
+                name: 'schedule.ics',
+                content: lines.map(foldIcsLine).join('\r\n') + '\r\n'
+            }];
+        }
+
+        function downloadICSFile() {
+            if (!scheduleList.length) {
+                alert('Please add at least one schedule before downloading the .ics file.');
+                return;
+            }
+            const files = generateIcsContents();
+            if (!files.length) {
+                alert('No calendar events could be generated for the selected schedule.');
+                return;
+            }
+
+            const blob = new Blob([files[0].content], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'schedule.ics';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    </script>
+</body>
+
+</html>

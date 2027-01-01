@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Conveyance Re-Imbursement Sheet</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      color: #000;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 20px 0;
+      border: 2px solid #000;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .header-title {
+      text-align: center;
+      font-style: italic;
+      font-weight: bold;
+      font-size: 18px;
+      text-decoration: underline;
+      margin-bottom: 5px;
+      padding: 0 25px;
+    }
+
+    .company-name {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      padding: 0 25px;
+    }
+
+    .address {
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 15px;
+      padding: 0 25px;
+    }
+
+    .meta-details {
+      margin-bottom: 15px;
+      font-size: 14px;
+      font-weight: bold;
+      line-height: 1.8;
+      padding: 0 25px;
+    }
+
+    .meta-details select,
+    .meta-details input {
+      border: none;
+      border-bottom: 1px dashed #000;
+      outline: none;
+      font-weight: bold;
+      font-size: 14px;
+      background: transparent;
+      font-family: Arial, sans-serif;
+      text-align: left;
+      padding: 0 2px;
+    }
+
+    /* Hide number input spinners to prevent width cutoff */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      border-left: none;
+      border-right: none;
+    }
+
+    th,
+    td {
+      border: 1px solid #000;
+      padding: 4px;
+      text-align: center;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    th:first-child,
+    td:first-child {
+      border-left: none;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: none;
+    }
+
+    th {
+      background-color: #cccccc;
+      font-weight: bold;
+    }
+
+    th span {
+      display: block;
+      font-size: 11px;
+      font-weight: normal;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      font-size: 13px;
+      font-family: Arial, sans-serif;
+      resize: none;
+      overflow: hidden;
+      word-wrap: break-word;
+    }
+
+    input[type="date"] {
+      font-size: 11px;
+      padding: 2px 0;
+    }
+
+    .total-row td {
+      font-weight: bold;
+      border-top: 2px solid #000;
+      vertical-align: middle;
+    }
+
+    .words-cell {
+      text-align: left !important;
+      padding-left: 8px;
+    }
+
+    .footer-section {
+      margin-top: 30px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 0 25px;
+    }
+
+    .footer-left,
+    .footer-right {
+      width: 45%;
+    }
+
+    .footer-right {
+      text-align: right;
+    }
+
+    .signature-space {
+      margin-top: 50px;
+    }
+
+    .actions {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .btn-add {
+      background-color: #2196F3;
+      color: white;
+    }
+
+    .btn-combined {
+      background-color: #4CAF50;
+      color: white;
+      font-size: 15px;
+    }
+
+    .action-menu {
+      position: relative;
+      display: inline-block;
+    }
+
+    .action-menu-items {
+      position: absolute;
+      top: 100%;
+      right: 5px;
+      z-index: 10;
+      min-width: 230px;
+      padding: 4px 0;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .action-menu-items button {
+      display: block;
+      width: 100%;
+      padding: 10px 14px;
+      border: 0;
+      background: transparent;
+      color: #000;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .action-menu-items button:hover,
+    .action-menu-items button:focus {
+      background: #f0f0f0;
+    }
+
+    .row-actions {
+      white-space: nowrap;
+    }
+
+    .row-actions button {
+      border: none;
+      background: none;
+      color: #1565c0;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 2px;
+    }
+
+    .row-actions button:disabled {
+      color: #999;
+      cursor: default;
+    }
+
+    .history-section {
+      width: 800px;
+      margin: 20px auto;
+      padding: 16px;
+      background: #fff;
+      border: 1px solid #ccc;
+    }
+
+    .history-section h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .history-status {
+      min-height: 18px;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+
+    .history-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #ddd;
+      font-size: 13px;
+    }
+
+    .history-entry button {
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .history-entry .history-delete {
+      color: #b00020;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    @media print {
+      html,
+      body {
+        background-color: #fff;
+        margin: 0;
+        padding: 0;
+        width: auto;
+      }
+
+      .container {
+        border: 2px solid #000;
+        box-shadow: none;
+        width: 190mm !important;
+        max-width: 190mm;
+        min-height: 0;
+        margin: 0 auto;
+        padding: 10px 0;
+        display: block;
+      }
+
+      table {
+        width: 100%;
+        table-layout: fixed;
+        break-inside: auto;
+        page-break-inside: auto;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tfoot {
+        display: table-row-group;
+      }
+
+      #tableBody tr,
+      .total-row {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      #tableBody tr {
+        height: auto;
+      }
+
+      #tableBody td {
+        vertical-align: middle;
+      }
+
+      .footer-section {
+        margin-top: 30px;
+        padding-bottom: 5mm;
+      }
+
+      .actions,
+      .history-section,
+      .btn-remove {
+        display: none !important;
+      }
+
+      input,
+      textarea,
+      select {
+        border: none !important;
+        appearance: none;
+        -webkit-appearance: none;
+      }
+
+      input[type="date"]::-webkit-calendar-picker-indicator {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container" id="printableArea">
+    <div class="header-title">CONVEYANCE RE-IMBURSEMENT SHEET</div>
+    <div class="company-name">UNIVESO INTEGRATED SOLUTIONS PVT. LTD</div>
+    <div class="address">KP-25, Maurya Enclave,Pitam pura, Delhi-110034</div>
+
+    <div class="meta-details">
+      Month :
+      <select id="monthInput" style="cursor: pointer;" onchange="fitMetaWidths()">
+        <option value="">-- Select Month --</option>
+        <option value="January">January</option>
+        <option value="February">February</option>
+        <option value="March">March</option>
+        <option value="April">April</option>
+        <option value="May">May</option>
+        <option value="June">June</option>
+        <option value="July">July</option>
+        <option value="August">August</option>
+        <option value="September">September</option>
+        <option value="October">October</option>
+        <option value="November">November</option>
+        <option value="December">December</option>
+      </select>
+      <input type="number" id="yearInput" value="2026" oninput="fitMetaWidths()" placeholder="Year"><br>
+      Location : <input type="text" id="locationInput" value="Delhi" oninput="fitMetaWidths()">
+    </div>
+
+    <table id="conveyanceTable">
+      <thead>
+        <tr>
+          <th style="width: 14%;">Date</th>
+          <th style="width: 17%;">Purpose</th>
+          <th style="width: 12%;">From<span>(Place)</span></th>
+          <th style="width: 12%;">To<span>(Place)</span></th>
+          <th style="width: 9%;">Distance<span>(Kms)</span></th>
+          <th style="width: 9%;">Rate/Km<span>(Rs.)</span></th>
+          <th style="width: 10%;">Mode<span>Transport</span></th>
+          <th style="width: 10%;">Total<span>(Rs.)</span></th>
+          <th class="btn-remove" style="width: 7%;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td colspan="7" class="words-cell">
+            (In Word Rs.) <span id="amountInWords" style="font-weight: normal; font-style: italic;">Zero Only</span>
+          </td>
+          <td>Total : (Rs.) <br><span id="grandTotal">0.00</span></td>
+          <td class="btn-remove"></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="footer-section">
+      <div class="footer-left">
+        Employee Name & Signature
+        <br><br>
+        <input type="text" id="employeeNameInput" placeholder="Employee Name"
+          style="text-align: left; border-bottom: 1px solid #000; width: 80%;">
+        <br><br><br>
+        Date : <input type="date" id="signatureDateInput" value="2026-07-25" style="width: 130px; text-align: left;"><br>
+        Place : <input type="text" id="signaturePlaceInput" value="DELHI" style="width: 120px; text-align: left;">
+      </div>
+      <div class="footer-right">
+        Approved By :
+        <div class="signature-space">
+          ______________________<br>
+          (Name & Signature)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-add" type="button" onclick="startNewSheet()">＋ New Sheet</button>
+    <button class="btn btn-add" onclick="addRow()">+ Add Row</button>
+    <button class="btn btn-combined" onclick="saveAndDownloadPDF()">💾 Save Copy & Download PDF 📄</button>
+    <div class="action-menu">
+      <button class="btn btn-add" id="backupHistoryToggle" type="button" aria-haspopup="true"
+        aria-expanded="false" aria-controls="backupHistoryMenu" onclick="toggleBackupHistoryMenu()">📚 Backup & History ▾</button>
+      <div class="action-menu-items" id="backupHistoryMenu" role="menu" hidden>
+        <button type="button" role="menuitem" onclick="selectHistoryAction()">📚 History</button>
+        <button type="button" id="closeHistoryAction" role="menuitem" onclick="selectCloseHistoryAction()" hidden>✖ Close History</button>
+        <button type="button" role="menuitem" onclick="selectBackupAction()">Choose Permanent Backup File</button>
+      </div>
+    </div>
+  </div>
+  <section class="history-section" id="historySection" aria-labelledby="historyTitle" hidden>
+    <h2 id="historyTitle">Saved History</h2>
+    <div>For permanent storage, choose a backup file on your computer. Saved copies and edits will be written to that file, which is separate from browser history and browser storage. If you clear browser data or use another browser, choose the same backup file again to reconnect it.</div>
+    <div id="historyStatus" class="history-status" role="status" aria-live="polite"></div>
+    <div id="historyList"></div>
+  </section>
+
+  <script>
+    const DRAFT_STORAGE_KEY = 'conveyanceDraft';
+    const HISTORY_STORAGE_KEY = 'conveyanceHistory';
+    const BACKUP_DB_NAME = 'conveyanceBackup';
+    const BACKUP_DB_STORE = 'settings';
+    const BACKUP_DB_KEY = 'fileHandle';
+    let backupFileHandle = null;
+    let backupWriteQueue = Promise.resolve();
+    let backupSaveTimer;
+
+    function showHistoryStatus(message) {
+      document.getElementById('historyStatus').textContent = message;
+    }
+
+    function toggleHistory() {
+      const section = document.getElementById('historySection');
+      const isOpening = section.hidden;
+      section.hidden = !isOpening;
+      document.getElementById('closeHistoryAction').hidden = isOpening;
+
+      if (isOpening) {
+        refreshHistory();
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function toggleBackupHistoryMenu() {
+      const menu = document.getElementById('backupHistoryMenu');
+      const button = document.getElementById('backupHistoryToggle');
+      const isOpening = menu.hidden;
+      document.getElementById('closeHistoryAction').hidden =
+        document.getElementById('historySection').hidden;
+      menu.hidden = !isOpening;
+      button.setAttribute('aria-expanded', String(isOpening));
+    }
+
+    function closeBackupHistoryMenu() {
+      document.getElementById('backupHistoryMenu').hidden = true;
+      document.getElementById('backupHistoryToggle').setAttribute('aria-expanded', 'false');
+    }
+
+    function selectHistoryAction() {
+      closeBackupHistoryMenu();
+      toggleHistory();
+    }
+
+    function selectCloseHistoryAction() {
+      document.getElementById('historySection').hidden = true;
+      document.getElementById('closeHistoryAction').hidden = true;
+      closeBackupHistoryMenu();
+    }
+
+    function selectBackupAction() {
+      closeBackupHistoryMenu();
+      connectBackupFile();
+    }
+
+    function startNewSheet() {
+      if (!window.confirm('Start a new sheet? Any unsaved changes will be lost. Saved history copies will remain.')) {
+        return;
+      }
+
+      const today = new Date();
+      const date = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 10);
+      applyFormData({
+        month: today.toLocaleString('en', { month: 'long' }),
+        year: String(today.getFullYear()),
+        location: 'Delhi',
+        employeeName: '',
+        signatureDate: date,
+        signaturePlace: 'DELHI',
+        rows: Array.from({ length: 10 }, () => ({}))
+      });
+      saveDraft();
+      fitMetaWidths();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hasCloudStorage() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function fitMetaWidths() {
+      const monthSel = document.getElementById('monthInput');
+      const yearInp = document.getElementById('yearInput');
+      const locInp = document.getElementById('locationInput');
+
+      const measurer = document.createElement('span');
+      measurer.style.font = 'bold 14px Arial, sans-serif';
+      measurer.style.visibility = 'hidden';
+      measurer.style.position = 'absolute';
+      measurer.style.whiteSpace = 'pre';
+      document.body.appendChild(measurer);
+
+      // Month select width (Added extra buffer for dropdown arrow)
+      const selectedMonthText = monthSel.options[monthSel.selectedIndex]?.text || '';
+      measurer.textContent = selectedMonthText || '-- Select Month --';
+      monthSel.style.width = (measurer.offsetWidth + 20) + 'px';
+
+      // Year input width (Increased buffer to avoid cutoff)
+      measurer.textContent = yearInp.value || 'Year';
+      yearInp.style.width = (measurer.offsetWidth + 18) + 'px';
+
+      // Location input width
+      measurer.textContent = locInp.value || 'Location';
+      locInp.style.width = (measurer.offsetWidth + 14) + 'px';
+
+      document.body.removeChild(measurer);
+    }
+
+    function autoResizeTextarea(textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    }
+
+    function numberToWords(num) {
+      if (num === 0) return "Zero Only";
+      const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+      function inWords(n) {
+        if (n < 20) return a[n];
+        let digit = n % 10;
+        return b[Math.floor(n / 10)] + (digit ? ' ' + a[digit] : '');
+      }
+
+      let words = '';
+      let thousand = Math.floor(num / 1000);
+      let hundred = Math.floor((num % 1000) / 100);
+      let remainder = num % 100;
+
+      if (thousand > 0) words += inWords(thousand) + ' Thousand ';
+      if (hundred > 0) words += a[hundred] + ' Hundred ';
+      if (remainder > 0) words += inWords(remainder);
+
+      return words.trim() + ' Only';
+    }
+
+    function calculateRowTotal(row) {
+      const dist = parseFloat(row.querySelector('.dist').value) || 0;
+      const rate = parseFloat(row.querySelector('.rate').value) || 0;
+      const totalInput = row.querySelector('.row-total');
+
+      if (dist > 0 || rate > 0) {
+        const total = dist * rate;
+        totalInput.value = total > 0 ? total.toFixed(2) : '';
+      }
+      calculateGrandTotal();
+    }
+
+    function calculateGrandTotal() {
+      let grandTotal = 0;
+      document.querySelectorAll('.row-total').forEach(input => {
+        const val = parseFloat(input.value);
+        if (!isNaN(val)) grandTotal += val;
+      });
+
+      document.getElementById('grandTotal').textContent = grandTotal.toFixed(2);
+      document.getElementById('amountInWords').textContent = numberToWords(Math.round(grandTotal));
+    }
+
+    function addRow(shouldSave = true) {
+      const tbody = document.getElementById('tableBody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+      <td><input type="date" class="c-date"></td>
+      <td><textarea rows="1" class="c-purpose" oninput="autoResizeTextarea(this)"></textarea></td>
+      <td><textarea rows="1" class="c-from" oninput="autoResizeTextarea(this)"></textarea></td>
+      <td><textarea rows="1" class="c-to" oninput="autoResizeTextarea(this)"></textarea></td>
+      <td><input type="number" class="dist" oninput="calculateRowTotal(this.closest('tr'))"></td>
+      <td><input type="number" class="rate" oninput="calculateRowTotal(this.closest('tr'))"></td>
+      <td><textarea rows="1" class="c-mode" oninput="autoResizeTextarea(this)"></textarea></td>
+      <td><input type="number" class="row-total" placeholder="0" oninput="calculateGrandTotal()"></td>
+      <td class="btn-remove row-actions">
+        <button type="button" onclick="moveRow(this, -1)" aria-label="Move row up" title="Move up">↑</button>
+        <button type="button" onclick="moveRow(this, 1)" aria-label="Move row down" title="Move down">↓</button>
+        <button type="button" class="btn-delete" onclick="removeRow(this)" aria-label="Remove row" title="Remove row">×</button>
+      </td>
+    `;
+      tbody.appendChild(tr);
+      updateRowMoveButtons();
+      if (shouldSave) saveDraft();
+    }
+
+    function moveRow(button, direction) {
+      const row = button.closest('tr');
+      const tbody = row.parentElement;
+      const rows = Array.from(tbody.rows);
+      const index = rows.indexOf(row);
+      const target = rows[index + direction];
+
+      if (!target) return;
+      if (direction < 0) {
+        tbody.insertBefore(row, target);
+      } else {
+        tbody.insertBefore(target, row);
+      }
+      updateRowMoveButtons();
+      saveDraft();
+    }
+
+    function updateRowMoveButtons() {
+      const rows = Array.from(document.querySelectorAll('#tableBody tr'));
+      rows.forEach((row, index) => {
+        const buttons = row.querySelectorAll('.row-actions button:not(.btn-delete)');
+        buttons[0].disabled = index === 0;
+        buttons[1].disabled = index === rows.length - 1;
+      });
+    }
+
+    function removeRow(button) {
+      if (!window.confirm('Remove this row? Saved history copies will not be affected.')) return;
+      button.closest('tr').remove();
+      updateRowMoveButtons();
+      calculateGrandTotal();
+      saveDraft();
+    }
+
+    function collectFormData() {
+      const rows = Array.from(document.querySelectorAll('#tableBody tr')).map(row => ({
+        date: row.querySelector('.c-date').value,
+        purpose: row.querySelector('.c-purpose').value,
+        from: row.querySelector('.c-from').value,
+        to: row.querySelector('.c-to').value,
+        distance: row.querySelector('.dist').value,
+        rate: row.querySelector('.rate').value,
+        mode: row.querySelector('.c-mode').value,
+        total: row.querySelector('.row-total').value
+      }));
+
+      return {
+        month: document.getElementById('monthInput').value,
+        year: document.getElementById('yearInput').value,
+        location: document.getElementById('locationInput').value,
+        employeeName: document.getElementById('employeeNameInput').value,
+        signatureDate: document.getElementById('signatureDateInput').value,
+        signaturePlace: document.getElementById('signaturePlaceInput').value,
+        rows
+      };
+    }
+
+    function applyFormData(data) {
+      document.getElementById('monthInput').value = data.month || '';
+      document.getElementById('yearInput').value = data.year || '';
+      document.getElementById('locationInput').value = data.location || '';
+      document.getElementById('employeeNameInput').value = data.employeeName || '';
+      document.getElementById('signatureDateInput').value = data.signatureDate || '';
+      document.getElementById('signaturePlaceInput').value = data.signaturePlace || '';
+
+      const tbody = document.getElementById('tableBody');
+      tbody.replaceChildren();
+      (Array.isArray(data.rows) ? data.rows : []).forEach(item => {
+        addRow(false);
+        const row = tbody.lastElementChild;
+        row.querySelector('.c-date').value = item.date || '';
+        row.querySelector('.c-purpose').value = item.purpose || '';
+        row.querySelector('.c-from').value = item.from || '';
+        row.querySelector('.c-to').value = item.to || '';
+        row.querySelector('.dist').value = item.distance || '';
+        row.querySelector('.rate').value = item.rate || '';
+        row.querySelector('.c-mode').value = item.mode || '';
+        row.querySelector('.row-total').value = item.total || '';
+        row.querySelectorAll('textarea').forEach(autoResizeTextarea);
+      });
+
+      fitMetaWidths();
+      calculateGrandTotal();
+      updateRowMoveButtons();
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(collectFormData()));
+        showHistoryStatus(backupFileHandle
+          ? `Draft autosaved. Permanent backup: ${backupFileHandle.name}.`
+          : 'Draft autosaved in this browser. Choose a backup file for permanent storage.');
+      } catch (error) {
+        showHistoryStatus(`Could not autosave draft: ${error.message}`);
+      }
+      scheduleBackupSave();
+    }
+
+    function openBackupDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(BACKUP_DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore(BACKUP_DB_STORE);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function storeBackupFileHandle(handle) {
+      const database = await openBackupDatabase();
+      try {
+        await new Promise((resolve, reject) => {
+          const transaction = database.transaction(BACKUP_DB_STORE, 'readwrite');
+          transaction.objectStore(BACKUP_DB_STORE).put(handle, BACKUP_DB_KEY);
+          transaction.oncomplete = resolve;
+          transaction.onerror = () => reject(transaction.error);
+          transaction.onabort = () => reject(transaction.error);
+        });
+      } finally {
+        database.close();
+      }
+    }
+
+    async function getStoredBackupFileHandle() {
+      const database = await openBackupDatabase();
+      try {
+        return await new Promise((resolve, reject) => {
+          const transaction = database.transaction(BACKUP_DB_STORE, 'readonly');
+          const request = transaction.objectStore(BACKUP_DB_STORE).get(BACKUP_DB_KEY);
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error);
+        });
+      } finally {
+        database.close();
+      }
+    }
+
+    async function readBackupFile(handle) {
+      const file = await handle.getFile();
+      if (!file.size) return null;
+      const backup = JSON.parse(await file.text());
+      if (!backup || backup.version !== 1 || !Array.isArray(backup.history)) {
+        throw new Error('The selected file is not a valid conveyance backup.');
+      }
+      return backup;
+    }
+
+    function mergeSavedHistory(historyToMerge) {
+      const history = getSavedHistory();
+      const knownIds = new Set(history.map(entry => entry.id));
+      historyToMerge.forEach(entry => {
+        if (!entry || !entry.data || !entry.savedAt || !entry.label) {
+          throw new Error('The backup file contains an invalid saved copy.');
+        }
+        if (!knownIds.has(entry.id)) {
+          history.push(entry);
+          knownIds.add(entry.id);
+        }
+      });
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+    }
+
+    function getBackupContents() {
+      return JSON.stringify({
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        draft: collectFormData(),
+        history: getSavedHistory()
+      }, null, 2);
+    }
+
+    async function writeBackupFile() {
+      if (!backupFileHandle) return;
+      const permission = await backupFileHandle.queryPermission({ mode: 'readwrite' });
+      if (permission !== 'granted') {
+        throw new Error('Backup file permission is needed. Choose the backup file again.');
+      }
+      const writable = await backupFileHandle.createWritable();
+      await writable.write(getBackupContents());
+      await writable.close();
+    }
+
+    function scheduleBackupSave() {
+      if (!backupFileHandle) return;
+      clearTimeout(backupSaveTimer);
+      backupSaveTimer = setTimeout(() => {
+        backupWriteQueue = backupWriteQueue
+          .then(writeBackupFile)
+          .catch(error => showHistoryStatus(`Permanent backup failed: ${error.message}`));
+      }, 500);
+    }
+
+    async function connectBackupFile() {
+      if (!window.showSaveFilePicker) {
+        showHistoryStatus('Permanent file backup needs a recent Chrome or Edge browser. Your existing local draft is unchanged.');
+        return;
+      }
+
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: 'Conveyance-backup.json',
+          types: [{
+            description: 'Conveyance backup file',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        const backup = await readBackupFile(handle);
+        if (backup) {
+          if (!window.confirm('Load the selected backup? Its saved copies will be added to History and its draft will replace the current form.')) {
+            return;
+          }
+          mergeSavedHistory(backup.history);
+          if (backup.draft) {
+            applyFormData(backup.draft);
+            localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(backup.draft));
+          }
+          renderHistory();
+        }
+        backupFileHandle = handle;
+        await storeBackupFileHandle(handle);
+        await writeBackupFile();
+        showHistoryStatus(`Permanent backup connected: ${handle.name}. Edits and saved copies will update this file.`);
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          showHistoryStatus(`Could not connect permanent backup: ${error.message}`);
+        }
+      }
+    }
+
+    async function reconnectStoredBackup() {
+      if (!window.showSaveFilePicker || !window.indexedDB) return;
+      try {
+        const handle = await getStoredBackupFileHandle();
+        if (!handle) return;
+        const permission = await handle.queryPermission({ mode: 'readwrite' });
+        if (permission !== 'granted') {
+          showHistoryStatus(`Choose "${handle.name}" again to reconnect your permanent backup file.`);
+          return;
+        }
+
+        const backup = await readBackupFile(handle);
+        if (!backup) {
+          backupFileHandle = handle;
+          await writeBackupFile();
+          return;
+        }
+        mergeSavedHistory(backup.history);
+        if (backup.draft) {
+          applyFormData(backup.draft);
+          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(backup.draft));
+        }
+        backupFileHandle = handle;
+        renderHistory();
+        await writeBackupFile();
+        showHistoryStatus(`Permanent backup connected: ${handle.name}.`);
+      } catch (error) {
+        showHistoryStatus(`Could not read permanent backup: ${error.message}. Choose the backup file again to reconnect.`);
+      }
+    }
+
+    function getSavedHistory() {
+      const stored = localStorage.getItem(HISTORY_STORAGE_KEY);
+      if (!stored) return [];
+      const history = JSON.parse(stored);
+      if (!Array.isArray(history)) {
+        throw new Error('Saved history has an invalid format.');
+      }
+      return history;
+    }
+
+    function renderHistory(historyOverride) {
+      const list = document.getElementById('historyList');
+      list.replaceChildren();
+
+      let history;
+      try {
+        history = historyOverride || getSavedHistory();
+      } catch (error) {
+        showHistoryStatus(`Could not read saved history: ${error.message}`);
+        return;
+      }
+
+      history.sort((first, second) => second.savedAt.localeCompare(first.savedAt));
+      if (history.length === 0) {
+        list.textContent = 'No saved copies yet.';
+        return;
+      }
+
+      history.forEach(entry => {
+        const item = document.createElement('div');
+        item.className = 'history-entry';
+        const label = document.createElement('span');
+        label.textContent = entry.label;
+        const actions = document.createElement('div');
+        actions.className = 'history-actions';
+        const restoreButton = document.createElement('button');
+        restoreButton.type = 'button';
+        restoreButton.textContent = 'Open & Edit';
+        restoreButton.addEventListener('click', () => {
+          applyFormData(entry.data);
+          saveDraft();
+        });
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'history-delete';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => deleteHistoryEntry(entry));
+        actions.append(restoreButton, deleteButton);
+        item.append(label, actions);
+        list.appendChild(item);
+      });
+    }
+
+    function removeLocalHistoryEntry(id) {
+      const history = getSavedHistory();
+      const updatedHistory = history.filter(entry => entry.id !== id);
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updatedHistory));
+      scheduleBackupSave();
+    }
+
+    function deleteHistoryEntry(entry) {
+      if (!window.confirm(`Delete the saved copy for ${entry.label}? This cannot be undone.`)) {
+        return;
+      }
+
+      if (hasCloudStorage()) {
+        google.script.run
+          .withSuccessHandler(deleted => {
+            if (!deleted) {
+              showHistoryStatus(`The saved copy for ${entry.label} was not found in Google Sheets.`);
+              refreshHistory();
+              return;
+            }
+            try {
+              removeLocalHistoryEntry(entry.id);
+            } catch (error) {
+              showHistoryStatus(`Deleted from Google Sheets, but could not update the local backup: ${error.message}`);
+            }
+            refreshHistory();
+          })
+          .withFailureHandler(error => {
+            showHistoryStatus(`Could not delete saved copy: ${error.message}`);
+          })
+          .deleteConveyanceHistoryEntry(entry.id);
+        return;
+      }
+
+      try {
+        removeLocalHistoryEntry(entry.id);
+        renderHistory();
+      } catch (error) {
+        showHistoryStatus(`Could not delete saved copy: ${error.message}`);
+      }
+    }
+
+    function refreshHistory() {
+      if (!hasCloudStorage()) {
+        renderHistory();
+        showHistoryStatus('Cloud history is not connected. Open the deployed Apps Script app for browser-independent history.');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(history => renderHistory(history))
+        .withFailureHandler(error => {
+          renderHistory();
+          showHistoryStatus(`Could not load Google Sheets history: ${error.message}`);
+        })
+        .getConveyanceHistory();
+    }
+
+    function historyMonthKey(label) {
+      return String(label || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function saveHistorySnapshot(data, savedEntry) {
+      const label = `${data.month} ${data.year}`.trim();
+      const labelKey = historyMonthKey(label);
+      const history = getSavedHistory();
+      const matchingEntries = history
+        .filter(entry => historyMonthKey(entry.label) === labelKey)
+        .sort((first, second) => second.savedAt.localeCompare(first.savedAt));
+      const existingEntry = matchingEntries[0];
+      const entry = {
+        id: savedEntry && savedEntry.id || existingEntry && existingEntry.id ||
+          `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        label,
+        savedAt: savedEntry && savedEntry.savedAt || new Date().toISOString(),
+        grandTotal: savedEntry && savedEntry.grandTotal ||
+          document.getElementById('grandTotal').textContent,
+        data
+      };
+      const updatedHistory = [entry, ...history.filter(
+        item => historyMonthKey(item.label) !== labelKey
+      )];
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updatedHistory));
+      scheduleBackupSave();
+      if (!hasCloudStorage()) renderHistory();
+      return entry;
+    }
+
+    async function initializeForm() {
+      let storedDraft;
+      try {
+        storedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+      } catch (error) {
+        showHistoryStatus(`Could not access local storage: ${error.message}`);
+      }
+
+      if (storedDraft) {
+        try {
+          applyFormData(JSON.parse(storedDraft));
+        } catch (error) {
+          showHistoryStatus(`Could not restore draft: ${error.message}`);
+        }
+      } else {
+        const today = new Date();
+        document.getElementById('monthInput').value =
+          today.toLocaleString('en', { month: 'long' });
+        document.getElementById('yearInput').value = today.getFullYear();
+      }
+
+      refreshHistory();
+      updateRowMoveButtons();
+      fitMetaWidths();
+      await reconnectStoredBackup();
+    }
+
+    for (let i = 0; i < 10; i++) {
+      addRow(false);
+    }
+
+    document.addEventListener('input', event => {
+      if (event.target.matches('#printableArea input, #printableArea textarea, #printableArea select')) {
+        saveDraft();
+      }
+    });
+    document.addEventListener('change', event => {
+      if (event.target.matches('#printableArea input, #printableArea textarea, #printableArea select')) {
+        saveDraft();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.action-menu')) closeBackupHistoryMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeBackupHistoryMenu();
+    });
+    window.addEventListener('DOMContentLoaded', initializeForm);
+
+    async function saveAndDownloadPDF() {
+      fitMetaWidths();
+      const monthInput = document.getElementById('monthInput');
+      const yearInput = document.getElementById('yearInput');
+      const today = new Date();
+      if (!monthInput.value) monthInput.value = today.toLocaleString('en', { month: 'long' });
+      if (!yearInput.value) yearInput.value = today.getFullYear();
+      fitMetaWidths();
+
+      const data = collectFormData();
+      const payload = {
+        month: `${data.month} ${data.year}`,
+        location: data.location,
+        grandTotal: document.getElementById('grandTotal').textContent,
+        amountInWords: document.getElementById('amountInWords').textContent,
+        items: data.rows.filter(item =>
+          item.date || item.purpose || item.from || item.to ||
+          item.distance || item.rate || item.mode || item.total
+        ).map(item => [
+          item.date, item.purpose, item.from, item.to,
+          item.distance, item.rate, item.mode, item.total
+        ])
+      };
+
+      let localSaveError;
+      let localEntry;
+      try {
+        localEntry = saveHistorySnapshot(data);
+      } catch (error) {
+        localSaveError = error;
+      }
+
+      try {
+        saveDraft();
+      } catch (error) {
+        localSaveError = localSaveError || error;
+      }
+
+      if (!hasCloudStorage()) {
+        const message = localSaveError
+          ? `Could not save locally: ${localSaveError.message}. Open the deployed Apps Script app for permanent history.`
+          : `Saved locally as ${payload.month}. Open the deployed Apps Script app to keep this copy after browser data is cleared.`;
+        showHistoryStatus(message);
+        if (localSaveError) alert(message);
+      } else {
+        const runner = google.script.run
+          .withSuccessHandler(savedEntry => {
+            try {
+              saveHistorySnapshot(data, savedEntry);
+            } catch (error) {
+              showHistoryStatus(`Saved to Google Sheets, but could not update local history: ${error.message}`);
+              refreshHistory();
+              return;
+            }
+            showHistoryStatus(`Saved to Google Sheets as ${payload.month}; it will remain if browser data is cleared.`);
+            refreshHistory();
+          })
+          .withFailureHandler(error => {
+            const message = `Google Sheets save failed: ${error.message}${localSaveError ? ` Local save also failed: ${localSaveError.message}` : ''}`;
+            showHistoryStatus(message);
+            alert(message);
+          });
+        const cloudPayload = {
+          label: payload.month,
+          grandTotal: payload.grandTotal,
+          data
+        };
+        if (localEntry) {
+          cloudPayload.id = localEntry.id;
+          cloudPayload.savedAt = localEntry.savedAt;
+        }
+        runner.saveConveyanceData(cloudPayload);
+      }
+
+      if (localSaveError && hasCloudStorage()) {
+        showHistoryStatus(`Local copy unavailable (${localSaveError.message}); saving to Google Sheets...`);
+      }
+
+      if (backupFileHandle) {
+        try {
+          clearTimeout(backupSaveTimer);
+          await backupWriteQueue;
+          await writeBackupFile();
+          showHistoryStatus(`Saved permanently to ${backupFileHandle.name}.`);
+        } catch (error) {
+          showHistoryStatus(`Permanent backup failed: ${error.message}`);
+          alert(`The PDF can still be printed, but the permanent backup failed: ${error.message}`);
+        }
+      } else if (!hasCloudStorage()) {
+        showHistoryStatus('Saved in this browser only. Choose a permanent backup file to protect saved copies from browser data being cleared.');
+      }
+
+      const previousTitle = document.title;
+      document.title = `${data.month} ${data.year}`.trim();
+      window.addEventListener('afterprint', () => {
+        document.title = previousTitle;
+      }, { once: true });
+      window.print();
+    }
+  </script>
+</body>
+
+</html>

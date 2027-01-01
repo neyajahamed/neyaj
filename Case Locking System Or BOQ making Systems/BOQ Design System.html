@@ -1,0 +1,4651 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOQ Design System - Complete Enterprise Edition</title>
+  <!-- ExcelJS for styled Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- SheetJS for Reading/Importing Excel Files -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- PDF.js for importing text-based PDF tables -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Tesseract.js fallback for scanned/image-only PDF tables -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- jsPDF and AutoTable for PDF export -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --primary: #4285F4;
+      --secondary: #34a853;
+      --dark: #2c3e50;
+      --light: #f4f7f6;
+      --orange: #f39c12;
+      --red: #e74c3c;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--light);
+      margin: 0;
+      padding: 10px;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--light);
+      padding: 5px 0;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--dark);
+      padding: 10px 15px;
+      color: white;
+      border-radius: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      color: white;
+      font-size: 12px;
+      text-transform: uppercase;
+      transition: 0.3s;
+    }
+
+    .btn-calc {
+      background: var(--orange);
+    }
+
+    .btn-add-db {
+      background: #8e44ad;
+    }
+
+    .btn-excel {
+      background: #1d6f42;
+    }
+
+    .btn-pdf {
+      background: #c0392b;
+    }
+
+    .btn-import {
+      background: #2980b9;
+    }
+
+    .btn-search {
+      background: var(--primary);
+    }
+
+    .btn-terms {
+      background: #d35400;
+    }
+
+    .btn-sync {
+      background: #e67e22;
+    }
+
+    .btn-clean {
+      background: #7f8c8d;
+      margin-right: 10px;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+    }
+
+    .rich-text-toolbar {
+      position: fixed;
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 9px;
+      max-width: calc(100vw - 24px);
+      box-sizing: border-box;
+      background: rgba(18, 23, 31, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+      color: white;
+      backdrop-filter: blur(5px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .rich-text-toolbar.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .rich-text-toolbar button,
+    .rich-text-toolbar select,
+    .rich-text-toolbar input[type="color"] {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      min-height: 30px;
+      padding: 4px 8px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .rich-text-toolbar button {
+      width: 32px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .rich-text-toolbar button:hover,
+    .rich-text-toolbar select:hover,
+    .rich-text-toolbar input[type="color"]:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .rich-text-toolbar select {
+      min-width: 74px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      color-scheme: dark;
+    }
+
+    .rich-text-toolbar select option {
+      background: #1f2937;
+      color: #fff;
+    }
+
+    .rich-text-toolbar input[type="color"] {
+      width: 28px;
+      min-width: 28px;
+      padding: 2px;
+      background: transparent;
+    }
+
+    .menu-dropdown {
+      position: relative;
+    }
+
+    .menu-toggle {
+      background: #34495e;
+    }
+
+    .menu-items {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 170px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid #bbb;
+      border-radius: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      z-index: 1100;
+    }
+
+    .menu-items.open {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .menu-items .btn {
+      width: 100%;
+      text-align: left;
+      box-sizing: border-box;
+    }
+
+    .boq-history-button {
+      background: #156a78;
+    }
+
+    .boq-history-list {
+      display: grid;
+      gap: 8px;
+      max-height: 52vh;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+
+    .boq-history-entry {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid #d6dce2;
+      border-radius: 6px;
+      background: #fff;
+      color: #243447;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .boq-history-entry:hover {
+      border-color: var(--primary);
+      background: #f3f8ff;
+    }
+
+    .boq-company-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      margin: 10px 0 0;
+      padding: 9px 12px;
+      background: #fff;
+      border: 1px solid #d5dce3;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    .boq-company-bar input {
+      flex: 1;
+      min-width: 120px;
+      padding: 7px 9px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      font: inherit;
+    }
+
+    #boqLocalSaveStatus {
+      color: #52606d;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .column-menu {
+      position: relative;
+      display: inline-block;
+    }
+
+    .column-menu-items {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 190px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid #bbb;
+      border-radius: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      z-index: 1100;
+    }
+
+    .column-menu-items.open {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .column-menu-items button {
+      padding: 6px 8px;
+      border: 0;
+      background: #f4f4f4;
+      text-align: left;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .column-menu-items button:hover {
+      background: #dceaff;
+    }
+
+    .column-menu-items button.remove-column {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    .column-menu-items button.add-column {
+      background: #27ae60;
+      color: #fff;
+    }
+
+    .column-menu-items button:hover,
+    .column-menu-items button.remove-column:hover,
+    .column-menu-items button.add-column:hover {
+      background: #2f80ed !important;
+      color: #fff;
+    }
+
+    .column-menu-items label {
+      color: #333;
+    }
+
+    .column-menu-items input {
+      color: #333;
+      background: #fff;
+    }
+
+    .column-menu-items .btn-calc {
+      background: var(--orange);
+      color: #fff;
+    }
+
+    .row-color-palette,
+    .heading-color-palette {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: auto;
+      bottom: calc(100% + 5px);
+      z-index: 1200;
+      grid-template-columns: repeat(10, 24px);
+      gap: 3px;
+      padding: 7px;
+      background: #fff;
+      border: 1px solid #aaa;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .row-color-palette.open,
+    .heading-color-palette.open {
+      display: grid;
+    }
+
+    .row-color-swatch,
+    .heading-color-swatch {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+    }
+
+    .row-color-swatch:hover,
+    .heading-color-swatch:hover {
+      outline: 2px solid #2c3e50;
+      outline-offset: 1px;
+    }
+
+    .row-action-menu {
+      position: relative;
+      display: inline-block;
+    }
+
+    .row-action-menu-items {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 4px);
+      min-width: 190px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid #bbb;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      z-index: 1200;
+    }
+
+    .row-action-menu-items.open {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .row-action-menu-items > .btn,
+    .row-action-menu-items > .row-unit-toggle-button,
+    .row-action-menu-items > .row-highlight-button,
+    .row-action-menu-items > .row-unhighlight-button {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: left;
+    }
+
+    .row-action-menu-items > .row-unit-toggle-button {
+      padding: 4px 8px;
+      border: 1px solid #bdc3c7;
+      background: #ecf0f1;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .admin-panel {
+      display: none;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid var(--dark);
+      margin-top: 10px;
+      margin-bottom: 15px;
+      position: relative;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+    }
+
+    .close-panel {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #e74c3c;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 25px;
+      height: 25px;
+      cursor: pointer;
+      z-index: 10;
+      font-weight: bold;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.5fr 2fr;
+      gap: 15px;
+      align-items: end;
+      margin-top: 10px;
+    }
+
+    .calc-box {
+      background: #ffffff;
+      border: 1px solid #4a5568;
+      border-radius: 6px;
+      padding: 18px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      margin-top: 15px;
+    }
+
+    .calc-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #1a202c;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calc-box-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .calc-box-grid.currency {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 6px;
+    }
+
+    .field-group input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e0;
+      border-radius: 4px;
+      font-size: 14px;
+      background-color: #fff;
+    }
+
+    .field-group input[readonly] {
+      background-color: #f7fafc;
+      color: #4a5568;
+    }
+
+    .calc-positive {
+      color: #16803c !important;
+      border-color: #35a853 !important;
+      font-weight: 600;
+    }
+
+    .calc-negative {
+      color: #c62828 !important;
+      border-color: #e74c3c !important;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+
+      .calc-box-grid,
+      .calc-box-grid.currency,
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .calc-grid input {
+      width: 90%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      background: white;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      align-items: center;
+    }
+
+    .filter-btn {
+      padding: 5px 12px;
+      border: 1px solid #ccc;
+      background: white;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .filter-btn-container {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .filter-btn-container .remove-filter-btn {
+      display: none;
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      font-size: 10px;
+      line-height: 16px;
+      text-align: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .filter-btn-container:hover .remove-filter-btn {
+      display: block;
+    }
+
+    .add-filter-btn {
+      padding: 5px 10px;
+      border: 1px dashed var(--primary);
+      background: #eef5ff;
+      color: var(--primary);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .add-filter-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .page-nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 15px;
+      background: #eef2f7;
+      padding: 8px 12px;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+
+    .page-tabs-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .page-tab-btn {
+      padding: 6px 14px;
+      background: #ffffff;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+      color: #333;
+      transition: all 0.2s;
+    }
+
+    .page-tab-btn.active-tab {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .boq-section {
+      display: none;
+    }
+
+    .boq-section.active-page {
+      display: block;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: calc(100vh - 180px);
+      margin-top: 5px;
+      border: 1px solid #000;
+      border-radius: 4px;
+    }
+
+    .table-container:has(.model-options[style*="display: block"]),
+    .table-container:has(.row-color-palette.open),
+    .table-container:has(.row-action-menu-items.open) {
+      overflow: visible;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1200px;
+      background: white;
+      border: 1px solid #000;
+    }
+
+    th {
+      background: #ffcc66;
+      border: 1px solid #000;
+      padding: 8px;
+      font-size: 12px;
+      color: #333;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #ffcc66;
+      box-shadow: inset 0 -1px 0 #000;
+    }
+
+    td {
+      border: 1px solid #000;
+      padding: 6px;
+    }
+
+    .d-in {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #000;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 500;
+      box-sizing: border-box;
+      min-height: 40px;
+      overflow-y: hidden;
+      line-height: 1.4;
+      font-family: inherit;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .m-in,
+    .b-in {
+      font-size: 13px;
+      padding: 5px;
+      width: 95% !important;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      min-height: 20px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .m-in {
+      width: 100% !important;
+      min-width: 120px;
+      max-width: 100%;
+      box-sizing: border-box;
+      min-height: 32px;
+      overflow-y: hidden;
+      font-family: inherit;
+    }
+
+    [contenteditable="true"].b-in:empty::before,
+    [contenteditable="true"].m-in:empty::before {
+      content: attr(data-placeholder);
+      color: #777;
+      pointer-events: none;
+    }
+
+    [contenteditable="true"].b-in:focus,
+    [contenteditable="true"].m-in:focus,
+    [contenteditable="true"].d-in:focus {
+      outline: 1px solid var(--primary);
+    }
+
+    .model-picker {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .model-options {
+      display: none;
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      width: 620px;
+      max-width: min(620px, 90vw);
+      max-height: 700px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid #999;
+      z-index: 1000;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .model-option {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      border: 0;
+      border-bottom: 1px solid #eee;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .model-option:hover {
+      background: #2f80ed;
+      color: #fff;
+    }
+
+    .model-picker-toggle {
+      flex: 0 0 32px;
+      min-height: 32px;
+      padding: 4px;
+      border: 1px solid #999;
+      border-radius: 3px;
+      background: #f4f4f4;
+      color: #222;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 20px;
+    }
+
+    .model-picker-toggle:hover,
+    .model-picker-toggle:focus {
+      background: #2f80ed;
+      color: #fff;
+    }
+
+    .section-footer {
+      background: #fcf3cf;
+      border: 2px solid #f39c12;
+      border-radius: 6px;
+      padding: 10px 15px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .section-footer .sec-total-highlight {
+      color: #d35400;
+      font-size: 18px;
+    }
+
+    .data-display {
+      display: none;
+      margin-top: 20px;
+      border: 1px solid #000;
+    }
+
+    .data-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 2fr;
+    }
+
+    .cell {
+      padding: 10px;
+      border: 1px solid #eee;
+      word-break: break-word;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 5px;
+      }
+
+      .sticky-header {
+        padding: 3px 0;
+      }
+
+      .top-bar {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px;
+      }
+
+      .top-bar h2 {
+        font-size: 18px;
+        line-height: 1.2;
+      }
+
+      .boq-company-bar {
+        flex-wrap: wrap;
+      }
+
+      .boq-company-bar label {
+        width: 100%;
+      }
+
+      #boqLocalSaveStatus {
+        flex: 1 1 100%;
+        white-space: normal;
+      }
+
+      .btn-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .btn-group>.btn,
+      .btn-group>.menu-dropdown,
+      .btn-group>.menu-dropdown>.btn {
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .menu-items {
+        left: 0;
+        right: auto;
+        width: min(250px, calc(100vw - 20px));
+        min-width: 0;
+      }
+
+      .filter-bar,
+      .page-nav-bar {
+        align-items: stretch;
+      }
+
+      .page-nav-bar>button,
+      .page-nav-bar>span {
+        width: 100%;
+        margin-left: 0 !important;
+        box-sizing: border-box;
+      }
+
+      .page-tabs-bar {
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 3px;
+      }
+
+      .page-tab-btn {
+        flex: 0 0 auto;
+        max-width: 85vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .boq-section>div:first-child {
+        align-items: flex-start !important;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .boq-section>div:first-child>div:last-child {
+        display: flex;
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .boq-section .sec-name {
+        width: min(100%, 85vw) !important;
+        box-sizing: border-box;
+      }
+
+      .column-menu-items {
+        left: 0;
+        right: auto;
+        width: min(260px, calc(100vw - 20px));
+        max-height: 55vh;
+        overflow-y: auto;
+      }
+
+      .model-options {
+        width: min(620px, calc(100vw - 25px));
+        max-width: calc(100vw - 25px);
+        max-height: 55vh;
+      }
+
+      .section-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .table-container {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .table-container:has(.model-options[style*="display: block"]),
+      .table-container:has(.row-color-palette.open),
+      .table-container:has(.row-action-menu-items.open) {
+        overflow-x: auto !important;
+        overflow-y: visible;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .boq-section>div:first-child>div:last-child {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 4px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="richTextToolbar" class="rich-text-toolbar" aria-label="Text formatting toolbar">
+    <button type="button" data-rich-action="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
+    <button type="button" data-rich-action="italic" title="Italic" aria-label="Italic"><em>I</em></button>
+    <button type="button" data-rich-action="underline" title="Underline" aria-label="Underline"><span style="text-decoration: underline;">U</span></button>
+    <select id="richTextFontSize" title="Font size" aria-label="Font size">
+      <option value="">Size</option>
+      <option value="10">10</option>
+      <option value="12">12</option>
+      <option value="14">14</option>
+      <option value="16">16</option>
+      <option value="18">18</option>
+      <option value="20">20</option>
+      <option value="24">24</option>
+    </select>
+    <input id="richTextTextColor" type="color" value="#1f1f1f" title="Text color" aria-label="Text color">
+    <input id="richTextHighlightColor" type="color" value="#fff3a3" title="Highlight color" aria-label="Highlight color">
+  </div>
+
+  <div class="sticky-header">
+    <div class="top-bar">
+      <h2 style="margin:0;">BOQ Design System </h2>
+      <div class="btn-group">
+        <div class="menu-dropdown">
+          <button class="btn menu-toggle" onclick="toggleMenu(event)">☰ Menu ▾</button>
+          <div id="mainMenuItems" class="menu-items">
+            <button class="btn boq-history-button" onclick="openBoqHistory()">📚 BOQ History</button>
+            <button class="btn" style="background:#2874a6;" onclick="saveBoqHistoryAs()">💾 Save History As</button>
+            <button class="btn btn-import" onclick="selectMenuItem('excelFileInput')">📂 Import Excel</button>
+            <button class="btn btn-pdf" onclick="selectMenuItem('pdfFileInput')">📄 Import PDF</button>
+            <button class="btn btn-calc" onclick="selectMenuItem('calcPanel')">🧮 Calculator</button>
+            <button class="btn btn-search" onclick="selectMenuItem('searchPanel')">🔍 Smart Search</button>
+            <button class="btn btn-add-db" onclick="selectMenuItem('addPanel')">➕ Master Add</button>
+            <button class="btn btn-terms" onclick="selectMenuItem('termsPanel')">📜 Terms</button>
+          </div>
+          <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" multiple style="display:none"
+            onchange="importExcel(event)">
+          <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" multiple style="display:none"
+            onchange="importPdf(event)">
+        </div>
+        <button class="btn btn-excel" onclick="promptExportOptions()">📥 Download Excel</button>
+        <button class="btn btn-pdf" onclick="promptPdfExportOptions()">📄 Download PDF</button>
+      </div>
+    </div>
+
+    <div class="boq-company-bar">
+      <label for="boqCompanyName" style="font-weight:bold; color:var(--dark);">BOQ for Company:</label>
+      <input id="boqCompanyName" type="text" placeholder="Enter company name to start this BOQ" autocomplete="organization">
+      <span id="boqLocalSaveStatus" role="status" aria-live="polite">Archive file not selected</span>
+      <button type="button" class="btn" style="background:#2980b9;" onclick="startNewBoq()">New BOQ</button>
+    </div>
+
+    <div class="filter-bar" id="catFilters"></div>
+  </div>
+
+  <!-- Panels -->
+  <div id="calcPanel" class="admin-panel">
+    <button class="close-panel" onclick="closePanel('calcPanel')">✖</button>
+    <h3 style="margin-top:0;">🧮 Percentage % Calculator</h3>
+    <div class="calc-box">
+      <div class="calc-title">
+        <span>📊</span> Percentage % Calculator (-100% to +100%)
+      </div>
+
+      <div class="calc-box-grid">
+        <div class="field-group">
+          <label>Basic Price</label>
+          <input type="number" id="basicPrice" value="1000" placeholder="Enter amount" oninput="calculatePercentage()">
+        </div>
+
+        <div class="field-group">
+          <label>Add / Sub Percentage%</label>
+          <input type="number" id="percentageInput" value="18" min="-100" max="100" placeholder="e.g. 18 or -20"
+            oninput="calculatePercentage()">
+        </div>
+
+        <div class="field-group">
+          <label>Percentage% Amount</label>
+          <input type="number" id="percentageAmount" readonly placeholder="Calculated diff">
+        </div>
+
+        <div class="field-group">
+          <label>Total with Percentage%</label>
+          <input type="number" id="totalWithPercentage" readonly placeholder="Final total">
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-box">
+      <div class="calc-title">
+        <span>💱</span> USD ($) to INR (₹) Converter
+      </div>
+
+      <div class="calc-box-grid currency">
+        <div class="field-group">
+          <label>Amount in USD ($)</label>
+          <input type="number" id="usdAmount" value="100" placeholder="Enter USD" oninput="convertCurrency()">
+        </div>
+
+        <div class="field-group">
+          <label>Exchange Rate (1 USD to INR)</label>
+          <input type="number" id="exchangeRate" value="83.50" step="0.01" placeholder="Exchange rate"
+            oninput="convertCurrency()">
+        </div>
+
+        <div class="field-group">
+          <label>Converted Amount in INR (₹)</label>
+          <input type="number" id="inrAmount" readonly placeholder="Final INR">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="searchPanel" class="admin-panel">
+    <button class="close-panel" onclick="closePanel('searchPanel')">✖</button>
+    <h3 style="margin-top:0;">🔍 Smart BOQ Search</h3>
+    <div class="filter-bar" id="searchFilters"></div>
+    <select id="modelSelect" onchange="renderDisplayTable()" style="width: 100%; padding: 10px; margin-top:10px;">
+      <option value="">-- Choose Model --</option>
+    </select>
+    <div id="displayArea" class="data-display">
+      <div class="data-row" style="background:#eee; font-weight:bold;">
+        <div class="cell">Category</div>
+        <div class="cell">Brand</div>
+        <div class="cell">Model</div>
+        <div class="cell">Description</div>
+      </div>
+      <div class="data-row">
+        <div class="cell" id="tdCat"></div>
+        <div class="cell" id="tdBrand"></div>
+        <div class="cell" id="tdModel"></div>
+        <div class="cell" id="tdDescDisplay" style="font-size: 14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="addPanel" class="admin-panel">
+    <div class="panel-header">
+      <h3 style="margin:0;">📥 Manage Master Data</h3>
+      <div>
+        <button class="btn btn-clean" onclick="cleanMasterInputs()">🧹 Clean Inputs</button>
+        <button class="close-panel" onclick="closePanel('addPanel')">✖</button>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; margin-top:10px;">
+      <input type="text" id="inCat" placeholder="Category" style="padding:10px;">
+      <input type="text" id="inBrand" placeholder="Brand" style="padding:10px;">
+      <input type="text" id="inModel" list="modelOptions" placeholder="Model No" onchange="autoFillAdmin(this.value)"
+        style="padding:10px;">
+      <datalist id="modelOptions"></datalist>
+    </div>
+    <textarea id="inDesc" style="margin-top:10px; width:98%; height:80px; font-family:inherit; padding:8px;"
+      placeholder="Description..."></textarea>
+    <button class="btn" style="background:#27ae60; width:100%; margin-top:10px;" onclick="saveToSheet()">Save to Cloud
+      Sheet</button>
+  </div>
+
+  <div id="termsPanel" class="admin-panel">
+    <button class="close-panel" onclick="closePanel('termsPanel')">✖</button>
+    <h3 style="margin-top:0;">📜 Terms & Conditions</h3>
+    <textarea id="termsText" style="width:98%; height:120px; font-family:inherit; padding:8px; font-size:13px;"
+      placeholder="Enter your terms and conditions here..."></textarea>
+
+    <div style="display:flex; gap:10px; margin-top:10px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-terms" onclick="saveTerms()">Save Terms</button>
+      <label class="btn" style="background:#8e44ad; cursor:pointer; margin:0;">
+        Upload Stamp
+        <input id="stampUploadInput" type="file" accept="image/*" style="display:none;"
+          onchange="uploadStampImage(event)">
+      </label>
+      <label class="btn" style="background:#2980b9; cursor:pointer; margin:0;">
+        Upload Signature
+        <input id="signatureUploadInput" type="file" accept="image/*" style="display:none;"
+          onchange="uploadSignatureImage(event)">
+      </label>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-top:12px;">
+      <input id="termsCompanyName" type="text" value="" placeholder="Company name" style="padding:8px;">
+      <input id="termsSignerName" type="text" value="" placeholder="Signatory name" style="padding:8px;">
+      <input id="termsSignerRole" type="text" value="" placeholder="Designation" style="padding:8px;">
+      <input id="termsSignerPhone" type="text" value="" placeholder="Phone number" style="padding:8px;">
+    </div>
+
+    <div id="stampPreviewBox"
+      style="margin-top:12px; display:none; border:1px dashed #999; background:#f9f9f9; padding:8px; border-radius:6px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Stamp Preview</div>
+      <img id="stampPreviewImage" alt="Stamp preview"
+        style="max-width:180px; max-height:120px; display:block; object-fit:contain; border:1px solid #ddd; background:white;">
+    </div>
+
+    <div id="signaturePreviewBox"
+      style="margin-top:12px; display:none; border:1px dashed #999; background:#f9f9f9; padding:8px; border-radius:6px;">
+      <div style="font-weight:bold; margin-bottom:6px;">Signature Preview</div>
+      <img id="signaturePreviewImage" alt="Signature preview"
+        style="max-width:180px; max-height:80px; display:block; object-fit:contain; border:1px solid #ddd; background:white;">
+    </div>
+  </div>
+
+  <div class="page-nav-bar">
+    <button class="btn" style="background:#27ae60;" onclick="addBoqPage()">+ Add New Page</button>
+    <span style="font-weight:bold; color:var(--dark); margin-left:10px;">Uploaded Files / Pages:</span>
+    <div id="pageTabsBar" class="page-tabs-bar"></div>
+  </div>
+
+  <div id="wrapper"></div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwtjbUeHJnEjout9H5kqZBq8sATGUvpueSwyG0VnCJPMIjjLw7PzHskfnr4tOO6C3QK/exec";
+    let masterData = [];
+    let boqFilter = 'All';
+    let activePageId = null;
+    let searchFilter = 'All';
+    let termsIncludedInExport = false;
+    let activeBoqHistoryId = null;
+    let boqHistorySaveTimer = null;
+    let restoringBoqHistory = false;
+    let stampImageData = localStorage.getItem('boq_stamp_image') || '';
+    let signatureImageData = localStorage.getItem('boq_signature_image') || '';
+
+    let categoryFilters = JSON.parse(localStorage.getItem('boq_custom_categories')) || [
+      'All', 'Lumens', 'BXB', 'Cypress', 'AHA', 'Amplimic', 'Uni Podium', 'Other'
+    ];
+
+    function updateStickyTableHeaderOffset() {
+      const stickyHeader = document.querySelector('.sticky-header');
+      if (stickyHeader) {
+        document.documentElement.style.setProperty('--sticky-header-height', `${stickyHeader.getBoundingClientRect().height}px`);
+      }
+    }
+
+    let savedRichTextRange = null;
+
+    function getTextSelectionEditor() {
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null;
+
+      const anchorNode = selection.anchorNode;
+      const target = anchorNode && anchorNode.nodeType === Node.TEXT_NODE ? anchorNode.parentElement : anchorNode;
+      if (!target) return null;
+
+      return target.closest('[contenteditable="true"]');
+    }
+
+    function hideRichTextToolbar() {
+      const toolbar = document.getElementById('richTextToolbar');
+      if (!toolbar) return;
+      toolbar.style.display = 'none';
+      toolbar.classList.remove('visible');
+    }
+
+    function positionRichTextToolbar() {
+      const toolbar = document.getElementById('richTextToolbar');
+      const selection = window.getSelection();
+      if (!toolbar || !selection || selection.rangeCount === 0 || selection.isCollapsed) {
+        hideRichTextToolbar();
+        return;
+      }
+
+      const editor = getTextSelectionEditor();
+      if (!editor || !editor.isContentEditable) {
+        hideRichTextToolbar();
+        return;
+      }
+
+      const range = selection.getRangeAt(0);
+      if (!editor.contains(range.startContainer) || !editor.contains(range.endContainer)) {
+        hideRichTextToolbar();
+        return;
+      }
+      const rect = range.getBoundingClientRect();
+      const selectedText = selection.toString().trim();
+      if (!selectedText || (!rect.width && !rect.height)) {
+        hideRichTextToolbar();
+        return;
+      }
+      savedRichTextRange = range.cloneRange();
+
+      const toolbarWidth = toolbar.offsetWidth || 220;
+      const toolbarHeight = toolbar.offsetHeight || 42;
+      const maxLeft = Math.max(12, window.innerWidth - toolbarWidth - 12);
+      const left = Math.max(12, Math.min(maxLeft, rect.left + (rect.width / 2) - (toolbarWidth / 2)));
+      const top = Math.max(12, rect.top - toolbarHeight - 12);
+      toolbar.style.left = `${left}px`;
+      toolbar.style.top = `${top}px`;
+      toolbar.style.display = 'flex';
+      requestAnimationFrame(() => toolbar.classList.add('visible'));
+    }
+
+    function applySelectionStyle(style, value) {
+      const selection = window.getSelection();
+      if (!selection) return;
+      if ((!selection.rangeCount || selection.isCollapsed) && savedRichTextRange) {
+        selection.removeAllRanges();
+        selection.addRange(savedRichTextRange);
+      }
+      if (!selection.rangeCount || selection.isCollapsed) return;
+
+      const editor = getTextSelectionEditor();
+      if (!editor || !editor.isContentEditable) {
+        return;
+      }
+
+      const range = selection.getRangeAt(0);
+      if (!editor.contains(range.startContainer) || !editor.contains(range.endContainer)) return;
+      const selectedText = range.toString();
+      if (!selectedText.trim()) return;
+
+      const span = document.createElement('span');
+      span.style[style] = value;
+      const fragment = range.extractContents();
+      span.appendChild(fragment);
+      range.insertNode(span);
+
+      const newRange = document.createRange();
+      newRange.selectNodeContents(span);
+      selection.removeAllRanges();
+      selection.addRange(newRange);
+      savedRichTextRange = newRange.cloneRange();
+      positionRichTextToolbar();
+    }
+
+    function applyRichTextAction(action) {
+      const selection = window.getSelection();
+      if (!selection) return;
+      if ((!selection.rangeCount || selection.isCollapsed) && savedRichTextRange) {
+        selection.removeAllRanges();
+        selection.addRange(savedRichTextRange);
+      }
+      if (!selection.rangeCount || selection.isCollapsed) return;
+
+      const editor = getTextSelectionEditor();
+      if (!editor || !editor.isContentEditable) return;
+
+      if (action === 'bold') applySelectionStyle('fontWeight', 'bold');
+      if (action === 'italic') applySelectionStyle('fontStyle', 'italic');
+      if (action === 'underline') applySelectionStyle('textDecoration', 'underline');
+
+      if (action === 'font-size') {
+        const fontSize = document.getElementById('richTextFontSize')?.value;
+        if (fontSize) applySelectionStyle('fontSize', `${fontSize}px`);
+      }
+
+      if (action === 'text-color') {
+        const color = document.getElementById('richTextTextColor')?.value;
+        if (color) applySelectionStyle('color', color);
+      }
+
+      if (action === 'highlight-color') {
+        const color = document.getElementById('richTextHighlightColor')?.value;
+        if (color) applySelectionStyle('backgroundColor', color);
+      }
+
+      setTimeout(positionRichTextToolbar, 10);
+    }
+
+    document.addEventListener('selectionchange', () => {
+      const toolbar = document.getElementById('richTextToolbar');
+      const selection = window.getSelection();
+      const hasSelection = selection && selection.rangeCount > 0 && !selection.isCollapsed && selection.toString().trim();
+
+      if (!toolbar || !hasSelection || !getTextSelectionEditor()) {
+        hideRichTextToolbar();
+        return;
+      }
+
+      savedRichTextRange = selection.getRangeAt(0).cloneRange();
+      positionRichTextToolbar();
+    });
+
+    document.addEventListener('mouseup', event => {
+      if (event.target.closest('.rich-text-toolbar')) return;
+      requestAnimationFrame(positionRichTextToolbar);
+    });
+
+    document.addEventListener('keyup', (event) => {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Delete', 'Backspace'].includes(event.key)) {
+        setTimeout(positionRichTextToolbar, 10);
+      }
+    });
+
+    document.addEventListener('scroll', () => {
+      const toolbar = document.getElementById('richTextToolbar');
+      if (toolbar && toolbar.style.display !== 'none' && window.getSelection() && !window.getSelection().isCollapsed) {
+        positionRichTextToolbar();
+      }
+    }, true);
+
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('.rich-text-toolbar')) return;
+      if (!event.target.closest('[contenteditable="true"]')) {
+        hideRichTextToolbar();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const toolbar = document.getElementById('richTextToolbar');
+      if (!toolbar) return;
+
+      toolbar.addEventListener('mousedown', event => {
+        if (event.target.closest('button')) event.preventDefault();
+      });
+      toolbar.addEventListener('pointerdown', () => {
+        const selection = window.getSelection();
+        if (selection && selection.rangeCount && !selection.isCollapsed) {
+          savedRichTextRange = selection.getRangeAt(0).cloneRange();
+        }
+      });
+
+      toolbar.querySelectorAll('[data-rich-action]').forEach(button => {
+        button.addEventListener('click', () => {
+          const action = button.dataset.richAction;
+          if (action === 'bold' || action === 'italic' || action === 'underline') {
+            applyRichTextAction(action);
+          }
+        });
+      });
+
+      const fontSizeSelect = document.getElementById('richTextFontSize');
+      if (fontSizeSelect) {
+        fontSizeSelect.addEventListener('change', () => applyRichTextAction('font-size'));
+      }
+
+      const textColorInput = document.getElementById('richTextTextColor');
+      if (textColorInput) {
+        textColorInput.addEventListener('change', () => applyRichTextAction('text-color'));
+      }
+
+      const highlightColorInput = document.getElementById('richTextHighlightColor');
+      if (highlightColorInput) {
+        highlightColorInput.addEventListener('change', () => applyRichTextAction('highlight-color'));
+      }
+    });
+
+    const BOQ_ARCHIVE_FORMAT = 'lumens-boq-history';
+    const BOQ_BROWSER_ARCHIVE_KEY = 'boq_local_history_archive_v1';
+    let boqArchiveHandle = null;
+    let boqArchiveRecords = [];
+    let boqArchiveWriteQueue = Promise.resolve();
+    let boqArchiveUsesBrowserStorage = false;
+
+    function getSortedBoqArchiveRecords() {
+      return [...boqArchiveRecords].sort((a, b) =>
+        String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))
+      );
+    }
+
+    async function ensureBoqArchivePermission(handle) {
+      if (typeof handle.requestPermission !== 'function') {
+        throw new Error('This browser cannot grant access to the selected archive file. Please use a recent version of Chrome or Edge.');
+      }
+
+      const permission = await handle.requestPermission({ mode: 'readwrite' });
+      if (permission !== 'granted') {
+        throw new Error('File permission was not granted. Reopen the BOQ History file and allow read/write access.');
+      }
+    }
+
+    async function readBoqArchive(handle) {
+      await ensureBoqArchivePermission(handle);
+      const file = await handle.getFile();
+      return parseBoqArchive(await file.text());
+    }
+
+    function parseBoqArchive(contents) {
+      if (!contents.trim()) return [];
+
+      const archive = JSON.parse(contents);
+      if (archive.format !== BOQ_ARCHIVE_FORMAT || !Array.isArray(archive.records)) {
+        throw new Error('This file is not a valid BOQ history archive.');
+      }
+      return archive.records.filter(record => record && record.id && record.snapshot);
+    }
+
+    function chooseBoqArchiveFile() {
+      return new Promise((resolve, reject) => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,application/json';
+        input.hidden = true;
+        document.body.appendChild(input);
+
+        const cleanup = () => input.remove();
+        input.addEventListener('change', async () => {
+          const [file] = input.files || [];
+          cleanup();
+          if (!file) {
+            reject(new Error('No BOQ history file was selected.'));
+            return;
+          }
+          try {
+            resolve({ name: file.name, records: parseBoqArchive(await file.text()) });
+          } catch (error) {
+            reject(error);
+          }
+        }, { once: true });
+        input.addEventListener('cancel', () => {
+          cleanup();
+          reject(new DOMException('File selection was cancelled.', 'AbortError'));
+        }, { once: true });
+        input.click();
+      });
+    }
+
+    function isBlockedFilePickerError(error) {
+      return error && (error.name === 'SecurityError' || error.name === 'NotAllowedError');
+    }
+
+    function getLegacyLocalBoqRecords() {
+      try {
+        const summaries = JSON.parse(localStorage.getItem('boq_local_history_index_v1') || '[]');
+        if (!Array.isArray(summaries)) return [];
+        return summaries.map(summary => {
+          const serialized = localStorage.getItem(`boq_local_history_record_${summary.id}`);
+          return serialized ? JSON.parse(serialized) : null;
+        }).filter(record => record && record.id && record.snapshot);
+      } catch (error) {
+        console.warn('Could not migrate older browser-only BOQ history:', error);
+        return [];
+      }
+    }
+
+    function mergeLegacyLocalBoqRecords() {
+      const knownIds = new Set(boqArchiveRecords.map(record => record.id));
+      let merged = false;
+      getLegacyLocalBoqRecords().forEach(record => {
+        if (!knownIds.has(record.id)) {
+          record.pageCount = record.pageCount || record.snapshot.sections.length;
+          record.itemCount = record.itemCount || record.snapshot.sections.reduce((total, section) =>
+            total + (Array.isArray(section.rows) ? section.rows.length : 0), 0);
+          boqArchiveRecords.push(record);
+          knownIds.add(record.id);
+          merged = true;
+        }
+      });
+      return merged;
+    }
+
+    async function selectBoqArchive(createNew) {
+      if (createNew) {
+        try {
+          if (typeof window.showSaveFilePicker !== 'function') {
+            throw new DOMException('File picker is unavailable.', 'SecurityError');
+          }
+          boqArchiveHandle = await window.showSaveFilePicker({
+            suggestedName: 'BOQ-History.json',
+            types: [{
+              description: 'BOQ history archive',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          await ensureBoqArchivePermission(boqArchiveHandle);
+          boqArchiveRecords = await readBoqArchive(boqArchiveHandle);
+        } catch (error) {
+          if (!isBlockedFilePickerError(error)) throw error;
+          boqArchiveHandle = null;
+          boqArchiveUsesBrowserStorage = true;
+          boqArchiveRecords = parseBoqArchive(localStorage.getItem(BOQ_BROWSER_ARCHIVE_KEY) || '');
+        }
+      } else {
+        try {
+          if (typeof window.showOpenFilePicker !== 'function') {
+            throw new DOMException('File picker is unavailable.', 'SecurityError');
+          }
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{
+              description: 'BOQ history archive',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          boqArchiveHandle = handle;
+          boqArchiveRecords = await readBoqArchive(handle);
+          boqArchiveUsesBrowserStorage = false;
+        } catch (error) {
+          if (!isBlockedFilePickerError(error)) throw error;
+          const selectedArchive = await chooseBoqArchiveFile();
+          boqArchiveHandle = null;
+          boqArchiveUsesBrowserStorage = true;
+          boqArchiveRecords = selectedArchive.records;
+        }
+      }
+
+      mergeLegacyLocalBoqRecords();
+      await writeBoqArchive();
+    }
+
+    function writeBoqArchive() {
+      if (!boqArchiveHandle && boqArchiveUsesBrowserStorage) {
+        try {
+          localStorage.setItem(BOQ_BROWSER_ARCHIVE_KEY, JSON.stringify({
+            format: BOQ_ARCHIVE_FORMAT,
+            version: 1,
+            updatedAt: new Date().toISOString(),
+            records: boqArchiveRecords
+          }));
+          return Promise.resolve();
+        } catch (error) {
+          return Promise.reject(error);
+        }
+      }
+      return writeBoqArchiveToHandle(boqArchiveHandle, boqArchiveRecords);
+    }
+
+    function writeBoqArchiveToHandle(handle, records) {
+      if (!handle) {
+        return Promise.reject(new Error('Choose a BOQ history file before saving.'));
+      }
+      const archiveText = JSON.stringify({
+        format: BOQ_ARCHIVE_FORMAT,
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        records
+      }, null, 2);
+
+      boqArchiveWriteQueue = boqArchiveWriteQueue.catch(() => {}).then(async () => {
+        await ensureBoqArchivePermission(handle);
+        const writable = await handle.createWritable();
+        try {
+          await writable.write(archiveText);
+          await writable.close();
+        } catch (error) {
+          await writable.abort();
+          throw error;
+        }
+      });
+      return boqArchiveWriteQueue;
+    }
+
+    function upsertCurrentBoqArchiveRecord() {
+      if (!activeBoqHistoryId || restoringBoqHistory) return false;
+      const snapshot = createBoqHistorySnapshot();
+      if (!snapshot.company) return false;
+
+      const updatedAt = new Date().toISOString();
+      const record = {
+        id: activeBoqHistoryId,
+        company: snapshot.company,
+        updatedAt,
+        pageCount: snapshot.sections.length,
+        itemCount: snapshot.sections.reduce((total, section) =>
+          total + (Array.isArray(section.rows) ? section.rows.length : 0), 0),
+        snapshot
+      };
+      const existingIndex = boqArchiveRecords.findIndex(item => item.id === activeBoqHistoryId);
+      if (existingIndex >= 0) boqArchiveRecords[existingIndex] = record;
+      else boqArchiveRecords.push(record);
+      return true;
+    }
+
+    async function saveBoqHistoryAs() {
+      document.getElementById('mainMenuItems')?.classList.remove('open');
+      if (boqHistorySaveTimer) {
+        clearTimeout(boqHistorySaveTimer);
+        boqHistorySaveTimer = null;
+      }
+      upsertCurrentBoqArchiveRecord();
+      mergeLegacyLocalBoqRecords();
+
+      const downloadArchive = () => {
+        const archiveText = JSON.stringify({
+          format: BOQ_ARCHIVE_FORMAT,
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          records: boqArchiveRecords
+        }, null, 2);
+        const downloadUrl = URL.createObjectURL(new Blob([archiveText], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.download = 'BOQ-History.json';
+        link.click();
+        URL.revokeObjectURL(downloadUrl);
+        const status = document.getElementById('boqLocalSaveStatus');
+        if (status) status.textContent = 'History backup downloaded · autosaved in this browser';
+      };
+
+      if (typeof window.showSaveFilePicker !== 'function' || boqArchiveUsesBrowserStorage) {
+        downloadArchive();
+        return;
+      }
+
+      const pickerPromise = window.showSaveFilePicker({
+        suggestedName: boqArchiveHandle?.name || 'BOQ-History.json',
+        types: [{
+          description: 'BOQ history archive',
+          accept: { 'application/json': ['.json'] }
+        }]
+      });
+
+      try {
+        const newHandle = await pickerPromise;
+        await ensureBoqArchivePermission(newHandle);
+        await writeBoqArchiveToHandle(newHandle, boqArchiveRecords);
+        boqArchiveHandle = newHandle;
+        const status = document.getElementById('boqLocalSaveStatus');
+        if (status) status.textContent = `Saved as ${newHandle.name} · automatic saving enabled`;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        if (isBlockedFilePickerError(error)) {
+          downloadArchive();
+          return;
+        }
+        console.error('Could not save BOQ history as a new file:', error);
+        Swal.fire('Save As Failed', error.message || 'Could not write the BOQ history archive.', 'error');
+      }
+    }
+
+    async function downloadBoqHtmlBackup() {
+      document.getElementById('mainMenuItems')?.classList.remove('open');
+      if (!activeBoqHistoryId || !(await saveBoqHistory())) {
+        Swal.fire('Save BOQ HTML', 'Open a saved BOQ and make sure it is saved before downloading its HTML file.', 'warning');
+        return;
+      }
+
+      const record = boqArchiveRecords.find(item => item.id === activeBoqHistoryId);
+      if (!record) {
+        Swal.fire('Save BOQ HTML', 'The current BOQ was not found in the history archive.', 'error');
+        return;
+      }
+
+      const portableArchive = {
+        format: BOQ_ARCHIVE_FORMAT,
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        records: [record]
+      };
+      const backupDocument = new DOMParser().parseFromString(
+        `<!DOCTYPE html>${document.documentElement.outerHTML}`,
+        'text/html'
+      );
+      const embeddedArchive = backupDocument.createElement('script');
+      embeddedArchive.id = 'boqEmbeddedHistoryArchive';
+      embeddedArchive.type = 'application/json';
+      embeddedArchive.textContent = JSON.stringify(portableArchive).replace(/</g, '\\u003c');
+      backupDocument.head.prepend(embeddedArchive);
+
+      const fileName = String(record.company || 'BOQ')
+        .normalize('NFKD')
+        .replace(/[^\w-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80) || 'BOQ';
+      const downloadUrl = URL.createObjectURL(new Blob(
+        [`<!DOCTYPE html>\n${backupDocument.documentElement.outerHTML}`],
+        { type: 'text/html;charset=utf-8' }
+      ));
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `BOQ-${fileName}.html`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+
+      const status = document.getElementById('boqLocalSaveStatus');
+      if (status) status.textContent = 'BOQ HTML backup downloaded · open it in your browser';
+    }
+
+    function createBoqHistorySnapshot() {
+      const sections = Array.from(document.querySelectorAll('.boq-section')).map(section => ({
+        title: section.querySelector('.sec-name')?.value || '',
+        headingColor: section.dataset.headingColor || '',
+        headingFontSize: section.dataset.headingFontSize || '',
+        headingFontStyle: section.dataset.headingFontStyle || 'bold',
+        importedHiddenColumns: section.dataset.importedHiddenColumns || '',
+        userHiddenColumns: section.dataset.userHiddenColumns || '',
+        userShownColumns: section.dataset.userShownColumns || '',
+        unitQtyMode: section.dataset.unitQtyMode || '',
+        unitQtyManualVisibility: section.dataset.unitQtyManualVisibility === 'true',
+        importedActionHidden: section.dataset.importedActionHidden === 'true',
+        hasPhotoColumn: !!section.querySelector('.photo-header'),
+        headers: Array.from(section.querySelectorAll('thead th')).map(header => ({
+          text: header.innerText,
+          style: header.getAttribute('style') || '',
+          display: header.style.display
+        })),
+        rows: Array.from(section.querySelectorAll('.rows tr')).map(row => ({
+          brand: sanitizeRichHtml(row.querySelector('.b-in')?.innerHTML || ''),
+          model: sanitizeRichHtml(row.querySelector('.m-in')?.innerHTML || ''),
+          description: sanitizeRichHtml(row.querySelector('.d-in')?.innerHTML || ''),
+          unitType: row.querySelector('.unit-type')?.value || '',
+          unitQuantity: row.querySelector('.unit-qty')?.value ?? '1',
+          unitSelectorVisible: row.dataset.unitSelectorVisible === 'true',
+          price: row.querySelector('.p-in')?.value || '0',
+          qty: row.querySelector('.q-in')?.value ?? '1',
+          gstRate: row.querySelector('.g-in')?.value || '18',
+          meter: row.querySelector('.meter-in')?.value || '',
+          manualEntryFormat: row.dataset.manualEntryFormat === 'true',
+          highlightColor: row.dataset.highlightColor || '',
+          photoData: getProductPhotoData(row)
+        }))
+      }));
+
+      return {
+        company: document.getElementById('boqCompanyName')?.value.trim() || '',
+        sections,
+        activeSection: Array.from(document.querySelectorAll('.boq-section')).findIndex(section => section.id === activePageId),
+        termsIncludedInExport
+      };
+    }
+
+    function sanitizeRichHtml(html) {
+      const source = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html').body;
+      const clean = document.createElement('div');
+      const allowedStyles = ['fontWeight', 'fontStyle', 'textDecoration', 'fontSize', 'color', 'backgroundColor'];
+
+      function copySafeNodes(sourceNode, targetNode) {
+        Array.from(sourceNode.childNodes).forEach(child => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            targetNode.appendChild(document.createTextNode(child.nodeValue || ''));
+            return;
+          }
+          if (child.nodeType !== Node.ELEMENT_NODE) return;
+
+          if (child.tagName === 'BR') {
+            targetNode.appendChild(document.createElement('br'));
+            return;
+          }
+
+          if (child.tagName === 'SPAN') {
+            const span = document.createElement('span');
+            allowedStyles.forEach(styleName => {
+              const styleValue = child.style[styleName];
+              if (styleValue) span.style[styleName] = styleValue;
+            });
+            copySafeNodes(child, span);
+            targetNode.appendChild(span);
+            return;
+          }
+
+          if (child.tagName === 'DIV' || child.tagName === 'P') {
+            if (targetNode.childNodes.length) targetNode.appendChild(document.createElement('br'));
+            copySafeNodes(child, targetNode);
+            return;
+          }
+
+          copySafeNodes(child, targetNode);
+        });
+      }
+
+      copySafeNodes(source, clean);
+      return clean.innerHTML;
+    }
+
+    function scheduleBoqHistorySave() {
+      if (restoringBoqHistory || !activeBoqHistoryId) return;
+      if (boqHistorySaveTimer) clearTimeout(boqHistorySaveTimer);
+      const status = document.getElementById('boqLocalSaveStatus');
+      if (status) status.textContent = 'Saving to archive file…';
+      boqHistorySaveTimer = setTimeout(saveBoqHistory, 900);
+    }
+
+    async function saveBoqHistory() {
+      if (!activeBoqHistoryId || restoringBoqHistory) return false;
+      if (boqHistorySaveTimer) {
+        clearTimeout(boqHistorySaveTimer);
+        boqHistorySaveTimer = null;
+      }
+
+      const snapshot = createBoqHistorySnapshot();
+      if (!snapshot.company) {
+        const status = document.getElementById('boqLocalSaveStatus');
+        if (status) status.textContent = 'Enter company name';
+        return false;
+      }
+
+      const status = document.getElementById('boqLocalSaveStatus');
+      if (!boqArchiveHandle && !boqArchiveUsesBrowserStorage) {
+        if (status) status.textContent = 'Choose a BOQ archive file to save permanently';
+        return false;
+      }
+      if (status) status.textContent = boqArchiveHandle
+        ? `Saving to ${boqArchiveHandle.name}…`
+        : 'Saving in this browser…';
+
+      try {
+        upsertCurrentBoqArchiveRecord();
+        await writeBoqArchive();
+        if (status) status.textContent = boqArchiveHandle
+          ? `Saved to ${boqArchiveHandle.name} · ${new Date().toLocaleTimeString()}`
+          : `Saved in this browser · ${new Date().toLocaleTimeString()}`;
+        return true;
+      } catch (error) {
+        console.error('BOQ archive save failed:', error);
+        if (status) status.textContent = `Archive save failed · ${error.message || 'check file access'}`;
+        return false;
+      }
+    }
+
+    function onBoqCompanyNameInput() {
+      scheduleBoqHistorySave();
+    }
+
+    async function startNewBoq(companyName = '') {
+      if (activeBoqHistoryId && !(await saveBoqHistory())) return;
+
+      const result = companyName
+        ? { isConfirmed: true, value: companyName }
+        : await Swal.fire({
+          title: 'Start a New BOQ',
+          input: 'text',
+          inputLabel: 'Which company is this BOQ for?',
+          inputPlaceholder: 'Enter company name',
+          inputValue: document.getElementById('boqCompanyName')?.value.trim() || '',
+          inputAttributes: { maxlength: 160, autocomplete: 'organization' },
+          showCancelButton: true,
+          confirmButtonText: 'Start BOQ',
+          inputValidator: value => value && value.trim() ? undefined : 'Please enter a company name.'
+        });
+
+      if (!result.isConfirmed) {
+        const status = document.getElementById('boqLocalSaveStatus');
+        if (status) status.textContent = 'Enter a company name, then select New BOQ to begin.';
+        return;
+      }
+
+      if (!boqArchiveHandle) {
+        const archiveChoice = await Swal.fire({
+          title: 'Save BOQ History File',
+          text: 'Choose your existing BOQ history file, or create a new archive file on this computer.',
+          showDenyButton: true,
+          showCancelButton: true,
+          confirmButtonText: 'Choose Existing File',
+          denyButtonText: 'Create New File',
+          cancelButtonText: 'Cancel'
+        });
+        if (!archiveChoice.isConfirmed && !archiveChoice.isDenied) return;
+
+        try {
+          await selectBoqArchive(archiveChoice.isDenied);
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+          console.error('Could not open the BOQ history archive:', error);
+          Swal.fire('Archive File Error', error.message, 'error');
+          return;
+        }
+      }
+
+      activeBoqHistoryId = globalThis.crypto?.randomUUID
+        ? crypto.randomUUID()
+        : `boq_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+      document.getElementById('boqCompanyName').value = result.value.trim();
+      document.getElementById('wrapper').replaceChildren();
+      termsIncludedInExport = false;
+      addSection();
+      await saveBoqHistory();
+    }
+
+    function addBoqPage() {
+      if (!activeBoqHistoryId || !document.getElementById('boqCompanyName').value.trim()) {
+        startNewBoq();
+        return;
+      }
+      addSection();
+      scheduleBoqHistorySave();
+    }
+
+    async function initializeBoqHistory() {
+      const embeddedArchive = document.getElementById('boqEmbeddedHistoryArchive');
+      if (embeddedArchive) {
+        boqArchiveRecords = parseBoqArchive(embeddedArchive.textContent || '');
+        if (!boqArchiveRecords.length) throw new Error('The BOQ HTML backup does not contain any saved BOQ data.');
+        boqArchiveUsesBrowserStorage = true;
+        restoreBoqHistoryRecord(getSortedBoqArchiveRecords()[0]);
+        return;
+      }
+
+      const choice = await Swal.fire({
+        title: 'BOQ Design System',
+        html: `
+          <p>Start a new BOQ design, or open a saved BOQ from your archive file.</p>
+          <button id="importExcelFromWelcome" type="button" class="btn btn-import">Import Excel Sheet</button>
+        `,
+        showDenyButton: true,
+        showCancelButton: false,
+        confirmButtonText: 'New BOQ Design',
+        denyButtonText: 'Open from History',
+        didOpen: popup => {
+          popup.querySelector('#importExcelFromWelcome').addEventListener('click', () => {
+            selectMenuItem('excelFileInput');
+            Swal.close();
+          });
+        },
+        allowEscapeKey: false,
+        allowOutsideClick: false
+      });
+      try {
+        if (choice.isConfirmed) await startNewBoq();
+        else if (choice.isDenied) await openBoqHistory();
+      } catch (error) {
+        console.error('Could not start the BOQ workflow:', error);
+        Swal.fire('BOQ Error', error.message || 'Could not start the BOQ.', 'error');
+      }
+    }
+
+    async function openBoqHistory() {
+      try {
+        if (activeBoqHistoryId && !(await saveBoqHistory())) {
+          throw new Error('Current BOQ changes could not be saved to the archive file.');
+        }
+        if (!boqArchiveHandle) {
+          await selectBoqArchive(false);
+        } else {
+          boqArchiveRecords = await readBoqArchive(boqArchiveHandle);
+          if (mergeLegacyLocalBoqRecords()) await writeBoqArchive();
+        }
+        const records = getSortedBoqArchiveRecords();
+        let chosenRecordId = null;
+
+        await Swal.fire({
+          title: 'BOQ History',
+          html: `
+            <input id="boqHistorySearch" class="swal2-input" placeholder="Search company or BOQ name">
+            <div id="boqHistoryResults" class="boq-history-list"></div>
+          `,
+          width: 680,
+          showCancelButton: true,
+          showConfirmButton: false,
+          cancelButtonText: 'Close',
+          didOpen: () => {
+            const search = document.getElementById('boqHistorySearch');
+            const results = document.getElementById('boqHistoryResults');
+
+            const renderResults = () => {
+              const query = search.value.trim().toLowerCase();
+              results.replaceChildren();
+              const matchingRecords = records.filter(record =>
+                `${record.company || ''} ${record.id || ''}`.toLowerCase().includes(query)
+              );
+
+              if (!matchingRecords.length) {
+                const empty = document.createElement('p');
+                empty.textContent = records.length ? 'No matching BOQs found.' : 'No BOQ history saved yet.';
+                results.appendChild(empty);
+                return;
+              }
+
+              matchingRecords.forEach(record => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'boq-history-entry';
+                const label = document.createElement('strong');
+                label.textContent = record.company || 'Unnamed company';
+                const details = document.createElement('span');
+                const date = record.updatedAt ? new Date(record.updatedAt).toLocaleString() : '';
+                const pageCount = record.pageCount ?? record.snapshot?.sections?.length ?? 0;
+                details.textContent = `${pageCount} page(s) · ${date}`;
+                button.append(label, details);
+                button.addEventListener('click', () => {
+                  chosenRecordId = record.id;
+                  Swal.close();
+                });
+                results.appendChild(button);
+              });
+            };
+
+            search.addEventListener('input', renderResults);
+            renderResults();
+          }
+        });
+
+        if (chosenRecordId) {
+          const record = boqArchiveRecords.find(item => item.id === chosenRecordId);
+          if (!record?.snapshot) throw new Error('The selected BOQ is not available in this computer storage.');
+          restoreBoqHistoryRecord(record);
+        }
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        console.error('Could not load BOQ history:', error);
+        Swal.fire('Local History Unavailable', error.message, 'error');
+      }
+    }
+
+    function restoreBoqHistoryRecord(record) {
+      const snapshot = record.snapshot;
+      if (!snapshot || !Array.isArray(snapshot.sections)) {
+        throw new Error('Saved BOQ data format is invalid.');
+      }
+
+      restoringBoqHistory = true;
+      try {
+        activeBoqHistoryId = record.id;
+        document.getElementById('boqCompanyName').value = snapshot.company || record.company || '';
+        document.getElementById('wrapper').replaceChildren();
+        termsIncludedInExport = !!snapshot.termsIncludedInExport;
+
+        snapshot.sections.forEach(savedSection => {
+          const sid = addSection();
+          const section = document.getElementById(sid);
+          section.querySelector('.sec-name').value = savedSection.title || '';
+          section.dataset.headingColor = savedSection.headingColor || '';
+          section.dataset.headingFontSize = savedSection.headingFontSize || '';
+          section.dataset.headingFontStyle = savedSection.headingFontStyle || 'bold';
+          const savedHeaders = savedSection.headers || [];
+          const legacyColumnLayout = savedHeaders.length === (savedSection.hasPhotoColumn ? 12 : 11);
+          const migrateLegacyColumnIndexes = value => legacyColumnLayout
+            ? String(value || '').split(',').filter(Boolean).map(index => {
+              const number = Number(index);
+              return Number.isInteger(number) && number >= 6 ? String(number + 1) : index;
+            }).join(',')
+            : (value || '');
+          section.dataset.importedHiddenColumns = migrateLegacyColumnIndexes(savedSection.importedHiddenColumns);
+          section.dataset.userHiddenColumns = migrateLegacyColumnIndexes(savedSection.userHiddenColumns);
+          section.dataset.userShownColumns = migrateLegacyColumnIndexes(savedSection.userShownColumns);
+          section.dataset.unitQtyMode = savedSection.unitQtyMode || '';
+          section.dataset.unitQtyManualVisibility = savedSection.unitQtyManualVisibility ? 'true' : 'false';
+          section.dataset.importedActionHidden = savedSection.importedActionHidden ? 'true' : 'false';
+
+          if (savedSection.hasPhotoColumn) togglePhotoColumn(sid);
+          const headers = Array.from(section.querySelectorAll('thead th'));
+          savedHeaders.forEach((savedHeader, savedIndex) => {
+            const index = legacyColumnLayout && savedIndex >= 6 ? savedIndex + 1 : savedIndex;
+            const header = headers[index];
+            if (!header) return;
+            header.textContent = savedHeader.text || '';
+            if (savedHeader.style) header.setAttribute('style', savedHeader.style);
+            header.style.display = savedHeader.display || '';
+          });
+          if (!savedSection.unitQtyManualVisibility && !savedSection.unitQtyMode) {
+            [4, 6].forEach(index => {
+              const hiddenByUser = new Set((section.dataset.userHiddenColumns || '').split(',').filter(Boolean));
+              const hiddenByImport = new Set((section.dataset.importedHiddenColumns || '').split(',').filter(Boolean));
+              if (!hiddenByUser.has(String(index)) && !hiddenByImport.has(String(index)) && headers[index]) {
+                headers[index].style.display = '';
+              }
+            });
+          }
+          if (headers[7]) headers[7].style.display = 'none';
+          if (!section.dataset.unitQtyManualVisibility && section.dataset.unitQtyMode) {
+            setUnitQtyColumnMode(section, section.dataset.unitQtyMode);
+          }
+          section.querySelectorAll('.rows tr').forEach(row => {
+            if (row.cells[7]) row.cells[7].style.display = 'none';
+          });
+
+          (savedSection.rows || []).forEach(savedRow => {
+            addRow(sid, {
+              unit: savedRow.unitType || '',
+              unitType: savedRow.unitType,
+              unitQuantity: savedRow.unitQuantity,
+              unitSelectorVisible: savedRow.unitSelectorVisible,
+              price: Number(savedRow.price) || 0,
+              qty: Number(savedRow.qty) || 1,
+              meter: savedRow.meter ?? '',
+              gstRate: Number(savedRow.gstRate) || 0
+            });
+            const row = section.querySelector('.rows tr:last-child');
+            row.querySelector('.b-in').innerHTML = sanitizeRichHtml(savedRow.brand || '');
+            row.querySelector('.m-in').innerHTML = sanitizeRichHtml(savedRow.model || '');
+            row.querySelector('.d-in').innerHTML = sanitizeRichHtml(savedRow.description || '');
+            if (savedRow.manualEntryFormat) normalizeManualEntryRow(row);
+            row.dataset.highlightColor = savedRow.highlightColor || '';
+            if (savedRow.highlightColor) {
+              row.querySelectorAll('td').forEach(cell => {
+                cell.style.backgroundColor = savedRow.highlightColor;
+              });
+              const highlightButton = row.querySelector('.row-highlight-button');
+              if (highlightButton) highlightButton.style.backgroundColor = savedRow.highlightColor;
+            }
+            if (savedRow.photoData && row.querySelector('.photo-preview')) {
+              const preview = row.querySelector('.photo-preview');
+              const image = document.createElement('img');
+              image.src = savedRow.photoData;
+              image.alt = 'Product photo';
+              image.style.cssText = 'max-width:110px;max-height:80px;display:block;object-fit:contain;margin:0 auto 4px;border:1px solid #ccc;';
+              preview.replaceChildren(image);
+              preview.style.display = 'block';
+              row.querySelector('.photo-cell label').style.display = 'none';
+            }
+          });
+          if (section.dataset.unitQtyManualVisibility === 'true') {
+            setUnitQtyColumnMode(section, section.dataset.unitQtyMode || 'qty');
+            section.querySelectorAll('.rows tr').forEach(row => calcRow(row.querySelector('.p-in')));
+          }
+
+          applySectionHeadingStyle(section);
+          const headingSizeInput = section.querySelector('.column-menu-items input[type="number"]');
+          const headingStyleSelect = section.querySelector('.column-menu-items select');
+          if (headingSizeInput) headingSizeInput.value = getSectionHeadingFontSize(section);
+          if (headingStyleSelect) headingStyleSelect.value = getSectionHeadingFontStyle(section);
+          updateColumnMenuLabels(sid);
+        });
+
+        const sections = Array.from(document.querySelectorAll('.boq-section'));
+        if (sections.length) {
+          const activeSection = sections[snapshot.activeSection] || sections[0];
+          switchPage(activeSection.id);
+        }
+
+        const status = document.getElementById('boqLocalSaveStatus');
+        if (status) {
+          const source = document.getElementById('boqEmbeddedHistoryArchive')
+            ? 'BOQ HTML backup'
+            : boqArchiveHandle?.name || 'archive file';
+          status.textContent = `Loaded from ${source} · ${record.updatedAt ? new Date(record.updatedAt).toLocaleString() : ''}`;
+        }
+      } finally {
+        restoringBoqHistory = false;
+      }
+    }
+
+    document.addEventListener('input', event => {
+      if (event.target.closest('#wrapper') || event.target.id === 'boqCompanyName') {
+        const row = event.target.closest('.boq-section .rows tr');
+        if (row && event.target.closest('.b-in, .m-in, .d-in, .unit-type, .unit-qty, .p-in, .q-in, .meter-in, .g-in')) {
+          normalizeManualEntryRow(row);
+        }
+        scheduleBoqHistorySave();
+      }
+    });
+
+    document.addEventListener('change', event => {
+      if (event.target.closest('#wrapper') || event.target.id === 'boqCompanyName') {
+        const row = event.target.closest('.boq-section .rows tr');
+        if (row && event.target.closest('.b-in, .m-in, .d-in, .unit-type, .unit-qty, .p-in, .q-in, .meter-in, .g-in')) {
+          normalizeManualEntryRow(row);
+        }
+        scheduleBoqHistorySave();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && activeBoqHistoryId) saveBoqHistory();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (activeBoqHistoryId) saveBoqHistory();
+    });
+
+    window.onload = () => {
+      updateStickyTableHeaderOffset();
+      window.addEventListener('resize', updateStickyTableHeaderOffset);
+      if (window.ResizeObserver) {
+        const stickyHeader = document.querySelector('.sticky-header');
+        if (stickyHeader) new ResizeObserver(updateStickyTableHeaderOffset).observe(stickyHeader);
+      }
+      renderCategoryFilters();
+      syncData();
+      initializeBoqHistory();
+      calculatePercentage();
+      convertCurrency();
+      const savedTerms = localStorage.getItem('boq_global_terms');
+      if (savedTerms) {
+        document.getElementById('termsText').value = savedTerms;
+      }
+      if (stampImageData) {
+        const previewBox = document.getElementById('stampPreviewBox');
+        const previewImg = document.getElementById('stampPreviewImage');
+        previewImg.src = stampImageData;
+        previewBox.style.display = 'block';
+      }
+      const savedSignatory = JSON.parse(localStorage.getItem('boq_signatory_details') || '{}');
+      Object.entries(savedSignatory).forEach(([key, value]) => {
+        const input = document.getElementById(key);
+        if (input && value) input.value = value;
+      });
+      if (signatureImageData) {
+        const previewBox = document.getElementById('signaturePreviewBox');
+        const previewImg = document.getElementById('signaturePreviewImage');
+        previewImg.src = signatureImageData;
+        previewBox.style.display = 'block';
+      }
+      updateTermsExportStatus();
+    };
+
+    function autoResizeTextarea(textarea) {
+      if (!textarea) return;
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    }
+
+    function getEditorTextValue(editor) {
+      return editor ? editor.innerText.replace(/\u00a0/g, ' ') : '';
+    }
+
+    function setEditorTextValue(editor, value) {
+      if (!editor) return;
+      editor.textContent = value || '';
+      autoResizeTextarea(editor);
+    }
+
+    function saveCategoriesToStorage() {
+      localStorage.setItem('boq_custom_categories', JSON.stringify(categoryFilters));
+    }
+
+    function saveTerms() {
+      const t = document.getElementById('termsText').value;
+      localStorage.setItem('boq_global_terms', t);
+      saveSignatoryDetails();
+      termsIncludedInExport = false;
+      updateTermsExportStatus();
+      Swal.fire('Saved!', 'Terms & Conditions saved successfully.', 'success');
+    }
+
+    function updateTermsExportStatus() {
+      const statusColor = termsIncludedInExport ? '#16803c' : '#c0392b';
+      document.querySelectorAll('.terms-toggle-button').forEach(toggleButton => {
+        toggleButton.textContent = termsIncludedInExport ? 'Terms: Enabled' : 'Terms: Disabled';
+        toggleButton.style.background = statusColor;
+      });
+    }
+
+    function toggleTermsExport() {
+      if (!termsIncludedInExport && !document.getElementById('termsText').value.trim()) {
+        Swal.fire('No Terms', 'Please write and save terms first.', 'warning');
+        return;
+      }
+
+      if (termsIncludedInExport) {
+        removeTermsFromExport();
+      } else {
+        attachTermsToExport();
+      }
+      scheduleBoqHistorySave();
+    }
+
+    function saveSignatoryDetails() {
+      const details = {};
+      ['termsCompanyName', 'termsSignerName', 'termsSignerRole', 'termsSignerPhone'].forEach(id => {
+        details[id] = document.getElementById(id).value.trim();
+      });
+      localStorage.setItem('boq_signatory_details', JSON.stringify(details));
+    }
+
+    function attachTermsToExport() {
+      const t = document.getElementById('termsText').value.trim();
+      if (!t) {
+        Swal.fire('No Terms', 'Please write terms first, then add them to export.', 'warning');
+        return;
+      }
+      localStorage.setItem('boq_global_terms', t);
+      saveSignatoryDetails();
+      termsIncludedInExport = true;
+      updateTermsExportStatus();
+      Swal.fire('Added!', 'Terms, stamp and signature will be included in the next Excel or PDF export.', 'success');
+    }
+
+    function removeTermsFromExport() {
+      termsIncludedInExport = false;
+      updateTermsExportStatus();
+      Swal.fire('Removed!', 'Terms, stamp and signature will not be included in the next Excel or PDF export.', 'success');
+    }
+
+    function uploadStampImage(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const result = e.target.result;
+        stampImageData = result;
+        localStorage.setItem('boq_stamp_image', result);
+        const previewBox = document.getElementById('stampPreviewBox');
+        const previewImg = document.getElementById('stampPreviewImage');
+        previewImg.src = result;
+        previewBox.style.display = 'block';
+        Swal.fire('Uploaded!', 'Stamp uploaded successfully.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function uploadSignatureImage(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const result = e.target.result;
+        signatureImageData = result;
+        localStorage.setItem('boq_signature_image', result);
+        const previewBox = document.getElementById('signaturePreviewBox');
+        const previewImg = document.getElementById('signaturePreviewImage');
+        previewImg.src = result;
+        previewBox.style.display = 'block';
+        Swal.fire('Uploaded!', 'Signature uploaded successfully.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getWrappedLineCount(text, charsPerLine = 55) {
+      const normalized = (text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\s+/g, ' ').trim();
+      if (!normalized) return 1;
+
+      const paragraphs = normalized.split('\n');
+      let totalLines = 0;
+
+      paragraphs.forEach(paragraph => {
+        if (!paragraph.trim()) {
+          totalLines += 1;
+          return;
+        }
+
+        const words = paragraph.split(' ');
+        let currentLine = '';
+
+        words.forEach(word => {
+          const candidate = currentLine ? currentLine + ' ' + word : word;
+          if (candidate.length <= charsPerLine) {
+            currentLine = candidate;
+          } else {
+            if (currentLine) totalLines += 1;
+            currentLine = word;
+          }
+        });
+
+        if (currentLine) totalLines += 1;
+      });
+
+      return Math.max(1, totalLines);
+    }
+
+    function addInstallationItem() {
+      if (!activePageId) return;
+      const itemToAdd = { brand: 'Service', model: 'Installation', desc: 'Installation & commissioning charges as per actual site requirements.', price: 0, qty: 1, gstRate: 18 };
+      addRow(activePageId, itemToAdd);
+      Swal.fire({
+        icon: 'success',
+        title: 'Added!',
+        text: 'Installation item added to the current page.',
+        timer: 1500,
+        showConfirmButton: false
+      });
+    }
+
+    function renderCategoryFilters() {
+      const catContainer = document.getElementById('catFilters');
+      const searchContainer = document.getElementById('searchFilters');
+
+      catContainer.innerHTML = '';
+      searchContainer.innerHTML = '';
+
+      categoryFilters.forEach(cat => {
+        const catBox = document.createElement('div');
+        catBox.className = 'filter-btn-container';
+
+        const btn = document.createElement('button');
+        btn.className = `filter-btn ${boqFilter === cat ? 'active' : ''}`;
+        btn.innerText = cat;
+        btn.onclick = () => setBOQFilter(cat, btn);
+        catBox.appendChild(btn);
+
+        if (cat !== 'All' && cat !== 'Other') {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'remove-filter-btn';
+          delBtn.innerHTML = '✖';
+          delBtn.title = 'Remove filter category';
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            removeCategoryFilter(cat);
+          };
+          catBox.appendChild(delBtn);
+        }
+
+        catContainer.appendChild(catBox);
+
+        const sBtn = document.createElement('button');
+        sBtn.className = `filter-btn ${searchFilter === cat ? 'active' : ''}`;
+        sBtn.innerText = cat;
+        sBtn.onclick = () => applySearchFilter(cat, sBtn);
+        searchContainer.appendChild(sBtn);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-filter-btn';
+      addBtn.innerText = '➕ Add Brand/Cat';
+      addBtn.onclick = promptAddNewCategory;
+      catContainer.appendChild(addBtn);
+    }
+
+    async function promptAddNewCategory() {
+      const { value: newCat } = await Swal.fire({
+        title: 'Add New Filter Category',
+        input: 'text',
+        inputLabel: 'Brand / Category Name',
+        inputPlaceholder: 'e.g. Crestron, Kramer, Bose',
+        showCancelButton: true,
+        inputValidator: (value) => {
+          if (!value || !value.trim()) return 'Category name cannot be empty!';
+          if (categoryFilters.some(c => c.toLowerCase() === value.trim().toLowerCase())) return 'This category already exists!';
+        }
+      });
+
+      if (newCat) {
+        const formatted = newCat.trim();
+        const otherIdx = categoryFilters.indexOf('Other');
+        if (otherIdx !== -1) {
+          categoryFilters.splice(otherIdx, 0, formatted);
+        } else {
+          categoryFilters.push(formatted);
+        }
+        saveCategoriesToStorage();
+        renderCategoryFilters();
+        Swal.fire('Added!', `Category "${formatted}" added successfully.`, 'success');
+      }
+    }
+
+    function removeCategoryFilter(catName) {
+      Swal.fire({
+        title: `Remove "${catName}" filter?`,
+        text: "This will remove the button from your filter bar.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e74c3c',
+        confirmButtonText: 'Yes, delete it!'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          categoryFilters = categoryFilters.filter(c => c !== catName);
+          if (boqFilter === catName) boqFilter = 'All';
+          if (searchFilter === catName) searchFilter = 'All';
+          saveCategoriesToStorage();
+          renderCategoryFilters();
+          updateAllDropdowns();
+          Swal.fire('Deleted!', 'Category removed.', 'success');
+        }
+      });
+    }
+
+    function cleanMasterInputs() {
+      document.getElementById('inCat').value = "";
+      document.getElementById('inBrand').value = "";
+      document.getElementById('inModel').value = "";
+      document.getElementById('inDesc').value = "";
+    }
+
+    function togglePanel(id) {
+      const p = document.getElementById(id);
+      const isVisible = p.style.display === 'block';
+      document.querySelectorAll('.admin-panel').forEach(el => el.style.display = 'none');
+      p.style.display = isVisible ? 'none' : 'block';
+    }
+
+    function closeMainMenu() {
+      document.getElementById('mainMenuItems')?.classList.remove('open');
+    }
+
+    function toggleMenu(event) {
+      event.stopPropagation();
+      const menu = document.getElementById('mainMenuItems');
+      if (menu.classList.contains('open')) {
+        closeMainMenu();
+        return;
+      }
+      menu.classList.add('open');
+      menu.classList.add('open');
+    }
+
+    function selectMenuItem(panelId) {
+      closeMainMenu();
+      if (panelId === 'excelFileInput' || panelId === 'pdfFileInput') {
+        document.getElementById(panelId).click();
+        return;
+      }
+      togglePanel(panelId);
+    }
+
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.menu-dropdown')) {
+        closeMainMenu();
+      } else if (event.target.closest('#mainMenuItems button')) {
+        closeMainMenu();
+      }
+    });
+
+    function closePanel(id) { document.getElementById(id).style.display = 'none'; }
+
+    function calculatePercentage() {
+      const basicPrice = parseFloat(document.getElementById('basicPrice').value) || 0;
+      let percentage = parseFloat(document.getElementById('percentageInput').value) || 0;
+
+      if (percentage > 100) percentage = 100;
+      if (percentage < -100) percentage = -100;
+
+      const percentageAmount = (basicPrice * percentage) / 100;
+      const totalWithPercentage = basicPrice + percentageAmount;
+
+      const percentageInput = document.getElementById('percentageInput');
+      const percentageAmountInput = document.getElementById('percentageAmount');
+      const totalInput = document.getElementById('totalWithPercentage');
+      const colorClass = percentage < 0 ? 'calc-negative' : percentage > 0 ? 'calc-positive' : '';
+
+      [percentageInput, percentageAmountInput, totalInput].forEach(input => {
+        input.classList.remove('calc-positive', 'calc-negative');
+        if (colorClass) input.classList.add(colorClass);
+      });
+
+      percentageAmountInput.value = percentageAmount.toFixed(2);
+      totalInput.value = totalWithPercentage.toFixed(2);
+    }
+
+    function convertCurrency() {
+      const usd = parseFloat(document.getElementById('usdAmount').value) || 0;
+      const rate = parseFloat(document.getElementById('exchangeRate').value) || 0;
+      const inr = usd * rate;
+      document.getElementById('inrAmount').value = inr.toFixed(2);
+    }
+
+    async function syncData() {
+      try {
+        const r = await fetch(SCRIPT_URL);
+        if (!r.ok) {
+          throw new Error(`Google Sheet request failed (HTTP ${r.status}).`);
+        }
+
+        const responseText = await r.text();
+        let fetchedData;
+        try {
+          fetchedData = JSON.parse(responseText);
+        } catch {
+          throw new Error('Apps Script did not return JSON. Check that doGet() exists and the latest web app version is deployed with access set to Anyone.');
+        }
+
+        if (!Array.isArray(fetchedData) || fetchedData.some(row => !Array.isArray(row))) {
+          throw new Error('Google Sheet response format is invalid; expected rows of sheet data.');
+        }
+
+        masterData = fetchedData;
+        updateAllDropdowns();
+        updateAdminDatalist();
+        updateSearchModelDropdown();
+      } catch (e) {
+        console.error('Google Sheet sync failed:', e);
+        const status = document.getElementById('boqLocalSaveStatus');
+        if (status) status.textContent = 'Master data unavailable · check Apps Script doGet()';
+      }
+    }
+
+    function setBOQFilter(cat, btn) {
+      boqFilter = cat;
+      document.querySelectorAll('#catFilters .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateAllDropdowns();
+    }
+
+    function addSection(title) {
+      const pageCount = document.querySelectorAll('.boq-section').length + 1;
+      const sid = `sec_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`;
+      const div = document.createElement('div');
+      div.id = sid;
+      div.className = "boq-section";
+      div.dataset.headingFontStyle = 'bold';
+
+      const pageName = title || `Page ${pageCount}`;
+
+      div.innerHTML = `
+        <div style="background:var(--dark); color:white; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; border-radius:5px 5px 0 0; margin-top:10px;">
+          <div>
+            <span style="font-weight:bold; margin-right:5px;">File / Page Title:</span>
+            <input type="text" class="sec-name" value="${pageName}" oninput="renderPageTabs()" style="background:white; border:none; color:#333; font-weight:bold; padding:4px 8px; border-radius:4px; width:300px;">
+          </div>
+          <div>
+            <button class="btn" style="background:#27ae60; padding:4px 8px;" onclick="addRow('${sid}')">+ Item</button>
+            <div class="column-menu">
+              <button class="btn" style="background:#8e44ad; padding:4px 8px;" onclick="toggleColumnMenu(event, '${sid}')">Columns ▾</button>
+              <div class="column-menu-items" id="columns_${sid}">
+                <button type="button" class="btn btn-calc" style="padding:6px 8px;" onclick="addInstallationItem()">+ Installation Charges</button>
+                <button type="button" class="btn photo-toggle-btn" style="background:#16a085; padding:6px 8px;" onclick="togglePhotoColumn('${sid}')">Add Product Photo</button>
+                <div style="position:relative;">
+                  <button type="button" class="btn" style="width:100%; padding:6px 8px; background:#f1c40f; color:#333; text-align:left;" onclick="openHeadingColorPalette(this, '${sid}')">Heading Color ▾</button>
+                  <div class="heading-color-palette" aria-label="Heading colors"></div>
+                </div>
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:#f4f4f4; font-size:11px;">Heading Font Size
+                  <input type="number" min="8" max="48" step="1" value="12" title="Choose heading font size" onchange="changeSectionHeadingFontSize('${sid}', this.value)" style="width:52px; padding:3px; border:1px solid #999;">
+                </label>
+                <label style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; background:#f4f4f4; font-size:11px;">Heading Style
+                  <select onchange="changeSectionHeadingFontStyle('${sid}', this.value)" style="padding:3px 5px; border:1px solid #999; background:white; min-width:110px;">
+                    <option value="bold" selected>Bold</option>
+                    <option value="normal">Normal</option>
+                    <option value="italic">Italic</option>
+                    <option value="bolditalic">Bold Italic</option>
+                  </select>
+                </label>
+                <button type="button" class="column-toggle" data-column-ref="0" onclick="toggleSectionColumn('${sid}', 0)">Remove S.No</button>
+                <button type="button" class="column-toggle" data-column-ref="1" onclick="toggleSectionColumn('${sid}', 1)">Remove Make / Brand</button>
+                <button type="button" class="column-toggle" data-column-ref="2" onclick="toggleSectionColumn('${sid}', 2)">Remove Model</button>
+                <button type="button" class="column-toggle" data-column-ref="3" onclick="toggleSectionColumn('${sid}', 3)">Remove Description</button>
+                <button type="button" class="column-toggle" data-column-ref="4" onclick="toggleSectionColumn('${sid}', 4)">Remove Unit</button>
+                <button type="button" class="column-toggle" data-column-ref="5" onclick="toggleSectionColumn('${sid}', 5)">Remove Unit Price</button>
+                <button type="button" class="column-toggle" data-column-ref="6" onclick="toggleSectionColumn('${sid}', 6)">Remove Qty</button>
+                <button type="button" class="column-toggle" data-column-ref="8" onclick="toggleSectionColumn('${sid}', 8)">Remove Total Unit Price</button>
+                <button type="button" class="column-toggle" data-column-ref="9" onclick="toggleSectionColumn('${sid}', 9)">Remove GST%</button>
+                <button type="button" class="column-toggle" data-column-ref="10" onclick="toggleSectionColumn('${sid}', 10)">Remove GST Amount</button>
+                <button type="button" class="column-toggle" data-column-ref="11" onclick="toggleSectionColumn('${sid}', 11)">Remove Total Price With GST</button>
+                <button type="button" class="column-toggle" data-column-ref="photo" onclick="toggleSectionColumn('${sid}', 'photo')">Remove Product Photo</button>
+                <button type="button" class="column-toggle" data-column-ref="action" onclick="toggleSectionColumn('${sid}', 'action')">Add Action (Remove Row)</button>
+                <button type="button" class="btn terms-toggle-button" style="background:#c0392b; padding:6px 8px;" onclick="toggleTermsExport()">Terms: Disabled</button>
+              </div>
+            </div>
+            <button class="btn" style="background:#e74c3c; padding:4px 8px;" onclick="removeSection('${sid}')">✖ Remove Page</button>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th contenteditable="true" spellcheck="false">S.No</th>
+                <th contenteditable="true" spellcheck="false">Brand</th>
+                <th contenteditable="true" spellcheck="false">Model No</th>
+                <th style="width:24%" contenteditable="true" spellcheck="false">Description</th>
+                <th contenteditable="true" spellcheck="false">Unit</th>
+                <th contenteditable="true" spellcheck="false">Unit Price</th>
+                <th contenteditable="true" spellcheck="false">Qty</th>
+                <th style="display:none" contenteditable="true" spellcheck="false">Meter</th>
+                <th contenteditable="true" spellcheck="false">Total Unit Price</th>
+                <th contenteditable="true" spellcheck="false">GST%</th>
+                <th contenteditable="true" spellcheck="false">GST Amount</th>
+                <th contenteditable="true" spellcheck="false">Total Price With GST</th>
+                <th contenteditable="true" spellcheck="false">Action</th>
+              </tr>
+            </thead>
+            <tbody class="rows"></tbody>
+          </table>
+        </div>
+        
+        <div class="section-footer">
+          <div>
+            <span>Total Unit Price: ₹ <span class="sec-base-total">0.00</span></span> &nbsp;|&nbsp; 
+            <span>Total GST: ₹ <span class="sec-gst-total">0.00</span></span>
+          </div>
+          <div>
+            <span>Total Price (With GST): <span class="sec-total-highlight">₹ <span class="sec-final-total">0.00</span></span></span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('wrapper').appendChild(div);
+      switchPage(sid);
+      setUnitQtyColumnMode(div, 'qty');
+      scheduleBoqHistorySave();
+      return sid;
+    }
+
+    function applyImportedHeaders(sid, headerRow, colMap) {
+      const headerCells = document.querySelectorAll(`#${sid} thead th`);
+      const mappedHeaders = [
+        { tableIndex: 0, sourceIndex: colMap.serial, key: 'serial' },
+        { tableIndex: 1, sourceIndex: colMap.brand, key: 'brand' },
+        { tableIndex: 2, sourceIndex: colMap.model, key: 'model' },
+        { tableIndex: 3, sourceIndex: colMap.desc, key: 'desc' },
+        { tableIndex: 4, sourceIndex: colMap.unit, key: 'unit' },
+        { tableIndex: 5, sourceIndex: colMap.price, key: 'price' },
+        { tableIndex: 6, sourceIndex: colMap.qty, key: 'qty' },
+        { tableIndex: 7, sourceIndex: colMap.meter, key: 'meter' },
+        { tableIndex: 8, sourceIndex: colMap.totalUnit, key: 'totalUnit' },
+        { tableIndex: 9, sourceIndex: colMap.gst, key: 'gst' },
+        { tableIndex: 10, sourceIndex: colMap.gstAmount, key: 'gstAmount' },
+        { tableIndex: 11, sourceIndex: colMap.finalTotal, key: 'finalTotal' }
+      ];
+
+      const importedColumnIndexes = new Set();
+      mappedHeaders.forEach(({ tableIndex, sourceIndex, key }) => {
+        if (sourceIndex === null || sourceIndex === undefined) return;
+        const headerValue = headerRow[sourceIndex];
+        if (headerCells[tableIndex] && String(headerValue || '').trim()) {
+          headerCells[tableIndex].innerText = String(headerValue).trim();
+          importedColumnIndexes.add(tableIndex);
+        } else if (headerCells[tableIndex] && key !== 'serial') {
+          headerCells[tableIndex].style.display = 'none';
+          document.querySelectorAll(`#${sid} tbody tr`).forEach(row => {
+            if (row.cells[tableIndex]) row.cells[tableIndex].style.display = 'none';
+          });
+        }
+      });
+
+      const actionIndex = Array.from(headerCells).findIndex(header => header.innerText.trim() === 'Action');
+      if (actionIndex >= 0) headerCells[actionIndex].style.display = 'none';
+      document.getElementById(sid).dataset.importedHiddenColumns = mappedHeaders
+        .filter(({ tableIndex, sourceIndex }) => sourceIndex !== null && sourceIndex !== undefined && !importedColumnIndexes.has(tableIndex))
+        .map(({ tableIndex }) => tableIndex)
+        .join(',');
+      document.getElementById(sid).dataset.importedActionHidden = 'true';
+      const section = document.getElementById(sid);
+      if (colMap.unit !== null && colMap.unit !== undefined && (colMap.qty === null || colMap.qty === undefined)) {
+        setUnitQtyColumnMode(section, 'unit');
+      } else if (colMap.qty !== null && colMap.qty !== undefined && (colMap.unit === null || colMap.unit === undefined)) {
+        setUnitQtyColumnMode(section, 'qty');
+      } else if (colMap.unit !== null && colMap.unit !== undefined && colMap.qty !== null && colMap.qty !== undefined) {
+        section.dataset.unitQtyManualVisibility = 'true';
+        setUnitQtyColumnMode(section, 'qty');
+      }
+    }
+
+    function removeSection(sid) {
+      const sec = document.getElementById(sid);
+      if (!sec) return;
+      sec.remove();
+
+      const remainingSections = document.querySelectorAll('.boq-section');
+      if (remainingSections.length > 0) {
+        switchPage(remainingSections[0].id);
+      } else {
+        addSection();
+      }
+      scheduleBoqHistorySave();
+    }
+
+    function switchPage(sid) {
+      activePageId = sid;
+      document.querySelectorAll('.boq-section').forEach(sec => {
+        if (sec.id === sid) {
+          sec.classList.add('active-page');
+          sec.querySelectorAll('.d-in, .m-in').forEach(editor => autoResizeTextarea(editor));
+        } else {
+          sec.classList.remove('active-page');
+        }
+      });
+      renderPageTabs();
+    }
+
+    function renderPageTabs() {
+      const tabsBar = document.getElementById('pageTabsBar');
+      tabsBar.innerHTML = '';
+      const sections = document.querySelectorAll('.boq-section');
+
+      sections.forEach((sec, idx) => {
+        const secNameInput = sec.querySelector('.sec-name');
+        const pageTitle = secNameInput ? secNameInput.value : `Page ${idx + 1}`;
+
+        const btn = document.createElement('button');
+        btn.className = `page-tab-btn ${sec.id === activePageId ? 'active-tab' : ''}`;
+        btn.innerText = `📄 ${pageTitle}`;
+        btn.onclick = () => switchPage(sec.id);
+        tabsBar.appendChild(btn);
+      });
+    }
+
+    function addRow(sid, data = null) {
+      const tbody = document.querySelector(`#${sid} .rows`);
+      const trNum = tbody.rows.length;
+      const tr = document.createElement('tr');
+
+      const brandVal = data ? (data.brand || '') : '';
+      const modelVal = data ? (data.model || '') : '';
+      const descVal = data ? (data.desc || '') : '';
+      const unitVal = data ? (data.unit || '') : '';
+      const priceVal = data ? (data.price ?? 0) : 0;
+      const requestedQty = data ? (data.qty ?? 1) : 1;
+      const rawMeterVal = data && data.meter !== null && data.meter !== undefined ? String(data.meter).trim() : '';
+      const parsedMeterVal = Number(rawMeterVal);
+      const meterVal = rawMeterVal && Number.isFinite(parsedMeterVal) ? parsedMeterVal : '';
+      const inferredUnitType = inferUnitType(unitVal, rawMeterVal);
+      const unitTypeVal = data?.unitType || unitVal ? String(data?.unitType || inferredUnitType).toUpperCase() : '';
+      const parsedUnitQuantity = Number(data?.unitQuantity ?? (unitTypeVal === 'MTR' && meterVal !== '' ? meterVal : requestedQty));
+      const unitQuantityVal = Number.isFinite(parsedUnitQuantity) ? parsedUnitQuantity : requestedQty;
+      const qtyVal = unitTypeVal ? unitQuantityVal : requestedQty;
+      const gstVal = data ? (data.gstRate ?? 18) : 18;
+
+      let sheetRowIndex = null;
+      if (data && data.rowIndex) {
+        sheetRowIndex = data.rowIndex;
+        tr.dataset.rowIndex = sheetRowIndex;
+      }
+
+      // Conditional Action Button Name: Google Sheet se hai toh edit label, warna new upload label
+      const actionButtonText = sheetRowIndex ? 'Edit Upload Google Sheet' : 'New Upload Google Sheet';
+      const actionButtonColor = sheetRowIndex ? '#2980b9' : '#e67e22';
+      const hasPhotoColumn = document.querySelector(`#${sid} .photo-header`);
+
+      tr.innerHTML = `
+        <td align="center" class="sno-cell">${trNum + 1}</td>
+        <td><div class="b-in" contenteditable="true" role="textbox" aria-label="Brand"></div></td>
+        <td><div class="model-picker">
+          <div class="m-in" contenteditable="true" role="textbox" aria-label="Model No" data-placeholder="Select Model" oninput="filterModelOptions(this); autoResizeTextarea(this)" onblur="autoFillBOQ(this)"></div>
+          <button type="button" class="model-picker-toggle" title="Open model options" onclick="toggleModelOptions(this)">▼</button>
+          <div class="model-options"></div>
+          <datalist id="list_${sid}_${trNum}" class="m-list"></datalist>
+        </div></td>
+        <td><div class="d-in" contenteditable="true" role="textbox" aria-label="Description" oninput="autoResizeTextarea(this)"></div></td>
+        <td></td>
+        <td><input type="number" class="p-in" oninput="calcRow(this)" style="width:130px; min-width:120px; box-sizing:border-box" value="${priceVal}"></td>
+        <td><div style="display:flex; align-items:center; justify-content:center; gap:4px;">
+          <select class="unit-type" aria-label="Unit type" onchange="syncUnitQuantity(this)" style="display:${data?.unitSelectorVisible ?? !!unitTypeVal ? '' : 'none'}; width:68px; padding:5px 2px;">
+            <option value="" ${unitTypeVal === '' ? 'selected' : ''}>Qty mode</option>
+            <option value="NOS" ${unitTypeVal === 'NOS' ? 'selected' : ''}>NOS</option>
+            <option value="MTR" ${unitTypeVal === 'MTR' ? 'selected' : ''}>MTR</option>
+          </select>
+          <input type="number" class="unit-qty q-in" step="any" aria-label="Quantity" value="${qtyVal}" oninput="syncUnitQuantity(this); calcRow(this)" style="width:100px; box-sizing:border-box">
+        </div></td>
+        <td style="display:none"><input type="number" class="meter-in" step="any" value="${meterVal}" tabindex="-1" aria-hidden="true"></td>
+        <td align="right"><span class="t-out">0.00</span></td>
+        <td>
+          <select class="g-in" onchange="calcRow(this)">
+            <option value="18" ${gstVal == 18 ? 'selected' : ''}>18%</option>
+            <option value="28" ${gstVal == 28 ? 'selected' : ''}>28%</option>
+            <option value="0" ${gstVal == 0 ? 'selected' : ''}>0%</option>
+          </select>
+        </td>
+        <td align="right"><span class="g-amt" style="color:blue;">0.00</span></td>
+        <td align="right" style="font-weight:bold;"><span class="f-out">0.00</span></td>
+        ${hasPhotoColumn ? createPhotoCellMarkup() : ''}
+        <td align="center" style="white-space: nowrap; position:relative;">
+          <div style="display:inline-flex; gap:2px; margin-top:2px;">
+            <div class="row-action-menu">
+              <button type="button" class="btn" aria-label="Row actions" title="Row actions" style="background:#34495e; padding:4px 8px; font-size:10px;" onclick="toggleRowActionMenu(event, this)">▼</button>
+              <div class="row-action-menu-items">
+                <button class="btn" style="background:${actionButtonColor}; padding:4px 8px; font-size:10px;" onclick="sendSpecificRowToSheet(this)">${actionButtonText}</button>
+                  <button type="button" class="row-unit-toggle-button" onclick="toggleRowUnitSelector(this)">${data?.unitSelectorVisible ?? !!unitTypeVal ? 'Hide Unit' : 'Show Unit'}</button>
+                  <button type="button" class="row-highlight-button" title="Open highlight colors" onclick="openRowHighlightPicker(this)" style="background:#f1c40f; color:#333; border:none; padding:4px 8px; cursor:pointer; font-size:10px;">Highlight ▾</button>
+                <input type="color" value="#fff3a3" title="Choose highlight color" aria-label="Choose row highlight color" onchange="highlightRowWithColor(this)" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;">
+                <button type="button" class="row-unhighlight-button" title="Remove Row Highlight" onclick="clearRowHighlight(this)" style="background:#ecf0f1; color:#333; border:1px solid #bdc3c7; padding:4px 8px; cursor:pointer; font-size:10px;">Unhighlight</button>
+                <div class="row-color-palette" aria-label="Row highlight colors"></div>
+              </div>
+            </div>
+            <button title="Move Up" onclick="moveRow(this, 'up')" style="background:#7f8c8d; color:white; border:none; padding:2px 6px; cursor:pointer; font-size:10px;">▲</button>
+            <button title="Move Down" onclick="moveRow(this, 'down')" style="background:#7f8c8d; color:white; border:none; padding:2px 6px; cursor:pointer; font-size:10px;">↓</button>
+            <button title="Delete" style="color:red; border:none; background:none; cursor:pointer; font-weight:bold;" onclick="removeRow(this, '${sid}')">✖</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+      tr.dataset.unitSelectorVisible = String(data?.unitSelectorVisible ?? !!unitTypeVal);
+      setEditorTextValue(tr.querySelector('.b-in'), brandVal);
+      setEditorTextValue(tr.querySelector('.m-in'), modelVal);
+      setEditorTextValue(tr.querySelector('.d-in'), descVal);
+      tr.cells[7].style.display = 'none';
+      if (unitTypeVal) syncUnitQuantity(tr.querySelector('.unit-type'));
+      else if (document.getElementById(sid).dataset.unitQtyMode && document.getElementById(sid).dataset.unitQtyManualVisibility !== 'true') {
+        setUnitQtyColumnMode(document.getElementById(sid), document.getElementById(sid).dataset.unitQtyMode);
+      }
+
+      const hiddenColumns = document.getElementById(sid).dataset.importedHiddenColumns;
+      const userHiddenColumns = document.getElementById(sid).dataset.userHiddenColumns;
+      const userShownColumns = new Set((document.getElementById(sid).dataset.userShownColumns || '').split(',').filter(Boolean));
+      const allHiddenColumns = [hiddenColumns, userHiddenColumns].filter(Boolean).join(',');
+      if (allHiddenColumns) {
+        allHiddenColumns.split(',').filter((index, position, values) => values.indexOf(index) === position).forEach(index => {
+          if (tr.cells[Number(index)] && !userShownColumns.has(index)) tr.cells[Number(index)].style.display = 'none';
+        });
+      }
+      if (document.getElementById(sid).dataset.importedActionHidden === 'true') {
+        const actionIndex = Array.from(document.getElementById(sid).querySelectorAll('thead th')).findIndex(header => header.innerText.trim() === 'Action');
+        if (actionIndex >= 0 && !userShownColumns.has(String(actionIndex)) && tr.cells[actionIndex]) {
+          tr.cells[actionIndex].style.display = 'none';
+        }
+      }
+
+      const descriptionEditor = tr.querySelector('.d-in');
+      const modelEditor = tr.querySelector('.m-in');
+      setTimeout(() => {
+        autoResizeTextarea(descriptionEditor);
+        autoResizeTextarea(modelEditor);
+      }, 0);
+
+      calcRow(tr.querySelector('.p-in'));
+      scheduleBoqHistorySave();
+    }
+
+    function createPhotoCellMarkup() {
+      return `<td class="photo-cell" align="center">
+        <label class="btn" style="background:#16a085; padding:4px 8px; font-size:10px; cursor:pointer;">
+          Upload
+          <input type="file" accept="image/*" style="display:none;" onchange="handleProductPhotoUpload(this)">
+        </label>
+        <div class="photo-preview" style="display:none; margin-top:5px;"></div>
+      </td>`;
+    }
+
+    function togglePhotoColumn(sid) {
+      const section = document.getElementById(sid);
+      const table = section.querySelector('table');
+      const button = section.querySelector('.photo-toggle-btn');
+      const existingHeader = section.querySelector('.photo-header');
+
+      if (existingHeader) {
+        existingHeader.remove();
+        section.querySelectorAll('.photo-cell').forEach(cell => cell.remove());
+        button.innerText = 'Add Product Photo';
+        scheduleBoqHistorySave();
+        return;
+      }
+
+      const actionHeader = table.querySelector('thead th:last-child');
+      const photoHeader = document.createElement('th');
+      photoHeader.className = 'photo-header';
+      photoHeader.contentEditable = 'true';
+      photoHeader.spellcheck = false;
+      photoHeader.innerText = 'Product Photo';
+      actionHeader.before(photoHeader);
+
+      section.querySelectorAll('.rows tr').forEach(row => {
+        row.querySelector('td:last-child').insertAdjacentHTML('beforebegin', createPhotoCellMarkup());
+      });
+      button.innerText = 'Remove Product Photo';
+      scheduleBoqHistorySave();
+    }
+
+    function handleProductPhotoUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const cell = input.closest('.photo-cell');
+      const preview = cell.querySelector('.photo-preview');
+      const reader = new FileReader();
+      reader.onload = event => {
+        preview.innerHTML = `<img src="${event.target.result}" alt="Product photo" style="max-width:110px; max-height:80px; display:block; object-fit:contain; margin:0 auto 4px; border:1px solid #ccc;">\n          <button type="button" onclick="clearProductPhoto(this)" style="background:#e74c3c; color:white; border:none; border-radius:3px; padding:3px 7px; cursor:pointer; font-size:10px;">Cancel</button>`;
+        preview.style.display = 'block';
+        input.closest('label').style.display = 'none';
+        scheduleBoqHistorySave();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProductPhoto(button) {
+      const cell = button.closest('.photo-cell');
+      cell.querySelector('input[type="file"]').value = '';
+      cell.querySelector('.photo-preview').innerHTML = '';
+      cell.querySelector('.photo-preview').style.display = 'none';
+      cell.querySelector('label').style.display = 'inline-block';
+      scheduleBoqHistorySave();
+    }
+
+    function getProductPhotoData(row) {
+      return row.querySelector('.photo-preview img')?.src || null;
+    }
+
+    function getImageFormat(dataUrl) {
+      return dataUrl && dataUrl.includes('image/png') ? 'PNG' : 'JPEG';
+    }
+
+    function toggleColumnMenu(event, sid) {
+      event.stopPropagation();
+      updateColumnMenuLabels(sid);
+      const menu = document.getElementById(`columns_${sid}`);
+      if (menu.classList.contains('open')) closeOptionMenu(menu);
+      else {
+        closeOpenOptionMenus();
+        openOptionMenu(menu);
+      }
+    }
+
+    const optionMenuTimers = new WeakMap();
+
+    function openOptionMenu(menu) {
+      menu.classList.add('open');
+      optionMenuTimers.set(menu, setTimeout(() => closeOptionMenu(menu), 5000));
+    }
+
+    function closeOptionMenu(menu) {
+      if (!menu) return;
+      const timer = optionMenuTimers.get(menu);
+      if (timer) clearTimeout(timer);
+      optionMenuTimers.delete(menu);
+      menu.classList.remove('open');
+      menu.querySelectorAll('.row-color-palette.open, .heading-color-palette.open')
+        .forEach(palette => palette.classList.remove('open'));
+    }
+
+    function closeOpenOptionMenus() {
+      document.querySelectorAll('.column-menu-items.open, .row-action-menu-items.open')
+        .forEach(closeOptionMenu);
+    }
+
+    document.addEventListener('click', event => {
+      const menu = event.target.closest('.column-menu-items.open, .row-action-menu-items.open');
+      if (!menu) return;
+
+      const selectedPaletteColor = event.target.closest('.row-color-swatch, .heading-color-swatch');
+      const paletteOpener = event.target.closest('.row-highlight-button, .heading-color-palette')
+        || event.target.closest('button')?.nextElementSibling?.matches('.heading-color-palette');
+      if (selectedPaletteColor || (!paletteOpener && event.target.closest('button'))) {
+        closeOptionMenu(menu);
+      }
+    });
+
+    document.addEventListener('change', event => {
+      const menu = event.target.closest('.column-menu-items.open, .row-action-menu-items.open');
+      if (menu) closeOptionMenu(menu);
+    });
+
+    function resolveSectionColumnIndex(section, columnRef) {
+      if (columnRef === 'photo') {
+        const photoHeader = section.querySelector('.photo-header');
+        return photoHeader ? Array.from(section.querySelectorAll('thead th')).indexOf(photoHeader) : -1;
+      }
+      if (columnRef === 'action') {
+        const actionHeader = Array.from(section.querySelectorAll('thead th')).find(header => header.innerText.trim() === 'Action');
+        return actionHeader ? Array.from(section.querySelectorAll('thead th')).indexOf(actionHeader) : -1;
+      }
+      return Number(columnRef);
+    }
+
+    function updateColumnMenuLabels(sid) {
+      const section = document.getElementById(sid);
+      const labels = {
+        '0': 'S.No', '1': 'Make / Brand', '2': 'Model', '3': 'Description', '4': 'Unit',
+        '5': 'Unit Price', '6': 'Qty', '7': 'Meter', '8': 'Total Unit Price', '9': 'GST%',
+        '10': 'GST Amount', '11': 'Total Price With GST', photo: 'Product Photo', action: 'Action (Remove Row)'
+      };
+      section.querySelectorAll('.column-toggle').forEach(button => {
+        const ref = button.dataset.columnRef;
+        const index = resolveSectionColumnIndex(section, ref);
+        const header = index >= 0 ? section.querySelectorAll('thead th')[index] : null;
+        const isVisible = header && header.style.display !== 'none';
+        button.innerText = `${isVisible ? 'Remove' : 'Add'} ${labels[ref]}`;
+        button.classList.toggle('remove-column', Boolean(isVisible));
+        button.classList.toggle('add-column', !isVisible);
+      });
+    }
+
+    function toggleSectionColumn(sid, columnRef) {
+      const section = document.getElementById(sid);
+      const columnIndex = resolveSectionColumnIndex(section, columnRef);
+      if (columnIndex < 0) return;
+      const header = section.querySelectorAll('thead th')[columnIndex];
+      if (!header) return;
+      const previousUnitQtyMode = section.dataset.unitQtyMode || '';
+
+      const shouldShow = header.style.display === 'none';
+      header.style.display = shouldShow ? '' : 'none';
+      section.querySelectorAll(`tbody tr`).forEach(row => {
+        if (row.cells[columnIndex]) row.cells[columnIndex].style.display = shouldShow ? '' : 'none';
+      });
+
+      const hidden = new Set((section.dataset.userHiddenColumns || '').split(',').filter(Boolean));
+      const shown = new Set((section.dataset.userShownColumns || '').split(',').filter(Boolean));
+      if (shouldShow) {
+        hidden.delete(String(columnIndex));
+        shown.add(String(columnIndex));
+      } else {
+        hidden.add(String(columnIndex));
+        shown.delete(String(columnIndex));
+      }
+      if (columnRef === 4 || columnRef === 6) {
+        section.dataset.unitQtyManualVisibility = 'true';
+        const unitVisible = section.querySelectorAll('thead th')[4].style.display !== 'none';
+        const qtyVisible = section.querySelectorAll('thead th')[6].style.display !== 'none';
+        section.querySelectorAll('.rows tr').forEach(row => {
+          if (unitVisible && qtyVisible && previousUnitQtyMode === 'unit') {
+            row.querySelector('.q-in').value = row.querySelector('.unit-qty').value;
+          } else if (unitVisible && !qtyVisible && previousUnitQtyMode === 'qty') {
+            row.querySelector('.unit-qty').value = row.querySelector('.q-in').value;
+          }
+        });
+        setUnitQtyColumnMode(section, unitVisible && !qtyVisible ? 'unit' : 'qty');
+        section.querySelectorAll('.rows tr').forEach(row => calcRow(row.querySelector('.p-in')));
+      }
+      section.dataset.userHiddenColumns = Array.from(hidden).join(',');
+      section.dataset.userShownColumns = Array.from(shown).join(',');
+      updateColumnMenuLabels(sid);
+      scheduleBoqHistorySave();
+    }
+
+    // Row Up aur Down Shift karne ka function (S.No aur data ke sath)
+    function moveRow(btn, direction) {
+      const tr = btn.closest('tr');
+      const tbody = tr.parentNode;
+      const sid = tbody.closest('.boq-section').id;
+
+      if (direction === 'up') {
+        const prevTr = tr.previousElementSibling;
+        if (prevTr) {
+          tbody.insertBefore(tr, prevTr);
+        }
+      } else if (direction === 'down') {
+        const nextTr = tr.nextElementSibling;
+        if (nextTr) {
+          tbody.insertBefore(nextTr, tr);
+        }
+      }
+      reindexRows(sid);
+      scheduleBoqHistorySave();
+    }
+
+    function removeRow(btn, sid) {
+      btn.closest('tr').remove();
+      reindexRows(sid);
+      calcSectionTotal(document.getElementById(sid));
+      scheduleBoqHistorySave();
+    }
+
+    function toggleRowActionMenu(event, button) {
+      event.stopPropagation();
+      const menu = button.nextElementSibling;
+      if (menu.classList.contains('open')) closeOptionMenu(menu);
+      else {
+        closeOpenOptionMenus();
+        openOptionMenu(menu);
+      }
+    }
+
+    function toggleRowUnitSelector(button) {
+      const row = button.closest('tr');
+      const selector = row.querySelector('.unit-type');
+      const shouldShow = getComputedStyle(selector).display === 'none';
+      selector.style.display = shouldShow ? '' : 'none';
+      row.dataset.unitSelectorVisible = String(shouldShow);
+      button.textContent = shouldShow ? 'Hide Unit' : 'Show Unit';
+      closeOptionMenu(button.closest('.row-action-menu-items'));
+      scheduleBoqHistorySave();
+    }
+
+    function openRowHighlightPicker(button) {
+      const palette = button.closest('td').querySelector('.row-color-palette');
+      if (!palette.innerHTML) {
+        const colors = [
+          '#146b4f', '#f5821f', '#f4511e', '#d94d3f', '#ffd071', '#edbd70', '#557f86', '#252d68', '#50275f', '#b51d2d',
+          '#0f9464', '#f9a719', '#f4512a', '#ed762c', '#f9df9b', '#d9d094', '#174f8c', '#1b4f95', '#98306f', '#e91e46',
+          '#83a33b', '#ffb51b', '#f9a82b', '#f5c87a', '#f2e2ab', '#168b9b', '#218eb5', '#2778ad', '#c84378', '#d74759',
+          '#ffd20a', '#f8f17a', '#ff8618', '#ffe044', '#c8ca7b', '#2ba6a7', '#1d9eb5', '#227ca9', '#e88686', '#f26756',
+          '#ffd20a', '#ffdb4c', '#ff9f17', '#ffb019', '#81c366', '#52bba9', '#d2e5c8', '#92909f', '#fac18c', '#f9a949',
+          '#ffda0e', '#f9a52b', '#f36b24', '#ed4b23', '#2fb566', '#9bd3c2', '#d8e8c4', '#e4cda1', '#f9ad82', '#f9a648',
+          '#ffc51b', '#f99b2b', '#f44c2f', '#df3429', '#26a57d', '#86cbb3', '#cfe5bd', '#e3cd93', '#f8a16b', '#f78943',
+          '#f28a1c', '#ff741b', '#cb2429', '#ae3027', '#168b7d', '#72c5ae', '#9fce91', '#d9b477', '#ed714c', '#d8202d',
+          '#d84c27', '#dc4e2d', '#138e98', '#25b6ba', '#6bc198', '#756d6d', '#bb3341', '#822031', '#82303e', '#64122c'
+        ];
+        palette.innerHTML = colors.map(color => `<button type="button" class="row-color-swatch" title="${color}" style="background:${color};" onclick="selectRowHighlightColor(this, '${color}')"></button>`).join('');
+      }
+      palette.classList.toggle('open');
+    }
+
+    function getPaletteColors() {
+      return [
+        '#146b4f', '#f5821f', '#f4511e', '#d94d3f', '#ffd071', '#edbd70', '#557f86', '#252d68', '#50275f', '#b51d2d',
+        '#0f9464', '#f9a719', '#f4512a', '#ed762c', '#f9df9b', '#d9d094', '#174f8c', '#1b4f95', '#98306f', '#e91e46',
+        '#83a33b', '#ffb51b', '#f9a82b', '#f5c87a', '#f2e2ab', '#168b9b', '#218eb5', '#2778ad', '#c84378', '#d74759',
+        '#ffd20a', '#f8f17a', '#ff8618', '#ffe044', '#c8ca7b', '#2ba6a7', '#1d9eb5', '#227ca9', '#e88686', '#f26756',
+        '#ffd20a', '#ffdb4c', '#ff9f17', '#ffb019', '#81c366', '#52bba9', '#d2e5c8', '#92909f', '#fac18c', '#f9a949',
+        '#ffda0e', '#f9a52b', '#f36b24', '#ed4b23', '#2fb566', '#9bd3c2', '#d8e8c4', '#e3cd93', '#f8a16b', '#f78943',
+        '#ffc51b', '#f99b2b', '#f44c2f', '#df3429', '#26a57d', '#86cbb3', '#cfe5bd', '#e3cd93', '#f8a16b', '#f78943',
+        '#f28a1c', '#ff741b', '#cb2429', '#ae3027', '#168b7d', '#72c5ae', '#9fce91', '#d9b477', '#ed714c', '#d8202d',
+        '#d84c27', '#dc4e2d', '#138e98', '#25b6ba', '#6bc198', '#756d6d', '#bb3341', '#822031', '#82303e', '#64122c'
+      ];
+    }
+
+    function openHeadingColorPalette(button, sid) {
+      const palette = button.nextElementSibling;
+      if (!palette.innerHTML) {
+        palette.innerHTML = getPaletteColors().map(color => `<button type="button" class="heading-color-swatch" title="${color}" style="background:${color};" onclick="selectHeadingColor(this, '${sid}', '${color}')"></button>`).join('');
+      }
+      palette.classList.toggle('open');
+    }
+
+    function selectHeadingColor(swatch, sid, color) {
+      changeSectionHeadingColor(sid, color);
+      swatch.closest('.heading-color-palette').classList.remove('open');
+    }
+
+    function highlightRowWithColor(colorInput) {
+      const row = colorInput.closest('tr');
+      const color = colorInput.value;
+      if (!row) return;
+      row.dataset.highlightColor = color;
+      row.querySelectorAll('td').forEach(cell => {
+        cell.style.backgroundColor = color;
+      });
+      const actionMenu = colorInput.closest('.row-action-menu-items');
+      const highlightButton = actionMenu ? actionMenu.querySelector('.row-highlight-button') : row.querySelector('.row-highlight-button');
+      if (highlightButton) highlightButton.style.backgroundColor = color;
+      scheduleBoqHistorySave();
+    }
+
+    function selectRowHighlightColor(swatch, color) {
+      const row = swatch.closest('tr');
+      const palette = swatch.closest('.row-color-palette');
+      const actionMenu = swatch.closest('.row-action-menu-items');
+      const colorPicker = actionMenu ? actionMenu.querySelector('input[type="color"]') : null;
+      const highlightButton = actionMenu ? actionMenu.querySelector('.row-highlight-button') : null;
+
+      if (!row) return;
+      row.dataset.highlightColor = color;
+      row.querySelectorAll('td').forEach(cell => {
+        cell.style.backgroundColor = color;
+      });
+      if (colorPicker) colorPicker.value = color;
+      if (highlightButton) highlightButton.style.backgroundColor = color;
+      if (palette) palette.classList.remove('open');
+      scheduleBoqHistorySave();
+    }
+
+    function clearRowHighlight(button) {
+      const row = button.closest('tr');
+      const actionMenu = button.closest('.row-action-menu-items');
+      const colorPicker = actionMenu ? actionMenu.querySelector('input[type="color"]') : null;
+      const highlightButton = actionMenu ? actionMenu.querySelector('.row-highlight-button') : row.querySelector('.row-highlight-button');
+      if (!row) return;
+      delete row.dataset.highlightColor;
+      row.querySelectorAll('td').forEach(cell => {
+        cell.style.backgroundColor = '';
+      });
+      if (colorPicker) colorPicker.value = '#fff3a3';
+      if (highlightButton) highlightButton.style.backgroundColor = '#f1c40f';
+      scheduleBoqHistorySave();
+    }
+
+    function getRowHighlightColor(row) {
+      const color = row.dataset.highlightColor || '';
+      return /^#[0-9a-f]{6}$/i.test(color) ? color : null;
+    }
+
+    function getSectionHeadingColor(section) {
+      const color = section.dataset.headingColor || '#ffcc66';
+      return /^#[0-9a-f]{6}$/i.test(color) ? color : '#ffcc66';
+    }
+
+    function changeSectionHeadingColor(sid, color) {
+      const section = document.getElementById(sid);
+      if (!section || !/^#[0-9a-f]{6}$/i.test(color)) return;
+      section.dataset.headingColor = color;
+      section.querySelectorAll('thead th').forEach(header => {
+        header.style.backgroundColor = color;
+      });
+      scheduleBoqHistorySave();
+    }
+
+    function getSectionHeadingFontSize(section) {
+      const size = Number(section.dataset.headingFontSize || 12);
+      return Number.isFinite(size) ? Math.min(48, Math.max(8, size)) : 12;
+    }
+
+    function getSectionHeadingFontStyle(section) {
+      const style = String(section.dataset.headingFontStyle || 'bold').toLowerCase();
+      return ['normal', 'bold', 'italic', 'bolditalic'].includes(style) ? style : 'bold';
+    }
+
+    function applySectionHeadingStyle(section) {
+      const style = getSectionHeadingFontStyle(section);
+      section.querySelectorAll('thead th').forEach(header => {
+        header.style.fontWeight = style.includes('bold') ? '700' : '400';
+        header.style.fontStyle = style.includes('italic') ? 'italic' : 'normal';
+      });
+    }
+
+    function changeSectionHeadingFontSize(sid, value) {
+      const section = document.getElementById(sid);
+      const size = Number(value);
+      if (!section || !Number.isFinite(size)) return;
+      const safeSize = Math.min(48, Math.max(8, size));
+      section.dataset.headingFontSize = safeSize;
+      section.querySelectorAll('thead th').forEach(header => {
+        header.style.fontSize = `${safeSize}px`;
+      });
+      scheduleBoqHistorySave();
+    }
+
+    function changeSectionHeadingFontStyle(sid, value) {
+      const section = document.getElementById(sid);
+      if (!section) return;
+      const allowed = ['normal', 'bold', 'italic', 'bolditalic'];
+      const style = allowed.includes(String(value).toLowerCase()) ? String(value).toLowerCase() : 'bold';
+      section.dataset.headingFontStyle = style;
+      applySectionHeadingStyle(section);
+      scheduleBoqHistorySave();
+    }
+
+    function hexToArgb(color) {
+      return `FF${color.slice(1).toUpperCase()}`;
+    }
+
+    function hexToRgb(color) {
+      return [1, 3, 5].map(index => parseInt(color.slice(index, index + 2), 16));
+    }
+
+    function reindexRows(sid) {
+      const rows = document.querySelectorAll(`#${sid} .rows tr`);
+      rows.forEach((r, i) => {
+        const sno = r.querySelector('.sno-cell');
+        if (sno) sno.innerText = i + 1;
+      });
+    }
+
+    // Specific row ka data Google Sheet par bhejne / update karne ka function
+    async function sendSpecificRowToSheet(btn) {
+      const row = btn.closest('tr');
+      const brand = getEditorTextValue(row.querySelector('.b-in')).trim();
+      const model = getEditorTextValue(row.querySelector('.m-in')).trim();
+      const desc = getEditorTextValue(row.querySelector('.d-in')).trim();
+      const sheetRowIndex = row.dataset.rowIndex || null;
+      const category = brand;
+
+      if (!model && !brand) {
+        Swal.fire('Error', 'Brand ya Model No khali nahi ho sakta!', 'error');
+        return;
+      }
+
+      Swal.fire({ title: 'Syncing Row...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      try {
+        const payload = {
+          category,
+          brand,
+          model,
+          desc,
+          description: desc
+        };
+
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        // Button text update karke edit label kar dena agar naya tha
+        if (!sheetRowIndex) {
+          btn.innerText = 'Edit Upload Google on Sheet';
+          btn.style.background = '#2980b9';
+        }
+
+        Swal.fire('Success!', 'Category, Brand, Model aur Description Google Sheet par bhej diye gaye hain.', 'success');
+      } catch (err) {
+        console.error(err);
+        Swal.fire('Error', 'Data bhejte samay samasya aayi.', 'error');
+      }
+    }
+
+    function autoFillBOQ(input) {
+      const row = input.closest('tr');
+      const model = getEditorTextValue(input).trim();
+      const found = masterData.find(i => i[2] && i[2].toString().trim() === model);
+      if (found) {
+        setEditorTextValue(row.querySelector('.b-in'), found[1] || "");
+        const descElem = row.querySelector('.d-in');
+        setEditorTextValue(descElem, found[3] || "");
+      }
+      calcRow(input);
+    }
+
+    function toggleModelOptions(button) {
+      const picker = button.closest('.model-picker');
+      const input = picker.querySelector('.m-in');
+      const optionsBox = picker.querySelector('.model-options');
+      if (optionsBox.style.display === 'block') {
+        optionsBox.style.display = 'none';
+        return;
+      }
+      filterModelOptions(input);
+      optionsBox.style.display = 'block';
+    }
+
+    function filterModelOptions(input) {
+      const picker = input.closest('.model-picker');
+      const optionsBox = picker.querySelector('.model-options');
+      const modelList = picker.querySelector('.m-list');
+      if (!modelList.options.length && masterData.length > 1) {
+        updateAllDropdowns();
+      }
+      const query = getEditorTextValue(input).trim().toLowerCase();
+      const options = Array.from(modelList.options)
+        .map(option => option.value.toString())
+        .filter(value => !query || value.toLowerCase().includes(query));
+
+      optionsBox.innerHTML = '';
+      options.slice(0, 50).forEach(value => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'model-option';
+        option.innerText = value;
+        option.onclick = () => {
+          setEditorTextValue(input, value);
+          autoFillBOQ(input);
+          optionsBox.style.display = 'none';
+        };
+        optionsBox.appendChild(option);
+      });
+      optionsBox.style.display = options.length ? 'block' : 'none';
+    }
+
+    function normalizeManualEntryRow(row) {
+      if (!row) return;
+      row.dataset.manualEntryFormat = 'true';
+      Array.from(row.cells).forEach(cell => {
+        cell.style.fontSize = '12px';
+        cell.style.fontWeight = 'normal';
+        cell.style.fontStyle = 'normal';
+        cell.style.textDecoration = 'none';
+        if (cell.classList.contains('photo-cell')) return;
+        cell.querySelectorAll('*').forEach(element => {
+          if (element.matches('button, input[type="file"], input[type="color"]')) return;
+          element.style.fontSize = '12px';
+          element.style.fontWeight = 'normal';
+          element.style.fontStyle = 'normal';
+          element.style.textDecoration = 'none';
+        });
+      });
+    }
+
+    function inferUnitType(unitValue, meterValue = '') {
+      const normalizedUnit = String(unitValue || '').toLowerCase();
+      if (/\b(mtr|meter|metre)\b/.test(normalizedUnit)) return 'MTR';
+      if (/\b(nos?|pcs?|pieces?)\b/.test(normalizedUnit)) return 'NOS';
+      return String(meterValue).trim() ? 'MTR' : 'NOS';
+    }
+
+    function setSectionColumnVisibility(section, columnIndex, isVisible) {
+      const header = section.querySelectorAll('thead th')[columnIndex];
+      if (header) header.style.display = isVisible ? '' : 'none';
+      section.querySelectorAll('.rows tr').forEach(row => {
+        if (row.cells[columnIndex]) row.cells[columnIndex].style.display = isVisible ? '' : 'none';
+      });
+      updateColumnMenuLabels(section.id);
+    }
+
+    function setUnitQtyColumnMode(section, mode) {
+      if (!section) return;
+      if (section.dataset.unitQtyManualVisibility === 'true') {
+        const unitVisible = section.querySelectorAll('thead th')[4]?.style.display !== 'none';
+        const qtyVisible = section.querySelectorAll('thead th')[6]?.style.display !== 'none';
+        const effectiveMode = unitVisible && !qtyVisible ? 'unit' : 'qty';
+        section.dataset.unitQtyMode = effectiveMode;
+        return;
+      }
+      section.dataset.unitQtyMode = mode;
+      if (mode === 'unit') {
+        setSectionColumnVisibility(section, 4, false);
+        setSectionColumnVisibility(section, 6, true);
+      } else if (mode === 'qty') {
+        setSectionColumnVisibility(section, 4, false);
+        setSectionColumnVisibility(section, 6, true);
+      } else {
+        setSectionColumnVisibility(section, 4, true);
+        setSectionColumnVisibility(section, 6, true);
+      }
+    }
+
+    function syncUnitQuantity(input) {
+      const row = input.closest('tr');
+      const section = row.closest('.boq-section');
+      const unitType = row.querySelector('.unit-type').value;
+      const unitQuantity = row.querySelector('.unit-qty');
+      const meterInput = row.querySelector('.meter-in');
+      const qtyInput = row.querySelector('.q-in');
+
+      if (input.classList.contains('unit-type')) {
+        if (!restoringBoqHistory) section.dataset.unitQtyManualVisibility = 'false';
+        if (unitType) {
+          if (!unitQuantity.value) unitQuantity.value = qtyInput.value || '1';
+          if (!restoringBoqHistory) setUnitQtyColumnMode(section, 'unit');
+        } else {
+          if (!restoringBoqHistory) setUnitQtyColumnMode(section, 'qty');
+        }
+      } else if (unitType) {
+        if (!restoringBoqHistory) section.dataset.unitQtyManualVisibility = 'false';
+        if (!restoringBoqHistory) setUnitQtyColumnMode(section, 'unit');
+      } else {
+        if (!restoringBoqHistory) setUnitQtyColumnMode(section, 'qty');
+      }
+
+      meterInput.value = unitType === 'MTR' ? unitQuantity.value : '';
+      calcRow(input);
+    }
+
+    function syncQtyColumnMode(input) {
+      const section = input.closest('.boq-section');
+      section.dataset.unitQtyManualVisibility = 'false';
+      setUnitQtyColumnMode(section, 'qty');
+    }
+
+    function getRowCalculationQuantity(row) {
+      const sectionMode = row.closest('.boq-section')?.dataset.unitQtyMode;
+      const unitType = row.querySelector('.unit-type')?.value || '';
+      const source = sectionMode === 'unit' && unitType ? row.querySelector('.unit-qty') : row.querySelector('.q-in');
+      return parseFloat(source?.value) || 0;
+    }
+
+    function calcRow(el) {
+      const row = el.closest('tr');
+      const p = parseFloat(row.querySelector('.p-in').value) || 0;
+      const q = getRowCalculationQuantity(row);
+      const g = parseFloat(row.querySelector('.g-in').value) || 0;
+
+      const total = p * q;
+      const gstAmount = (total * g) / 100;
+      const final = total + gstAmount;
+
+      row.querySelector('.t-out').innerText = total.toFixed(2);
+      row.querySelector('.g-amt').innerText = gstAmount.toFixed(2);
+      row.querySelector('.f-out').innerText = final.toFixed(2);
+
+      const sec = el.closest('.boq-section');
+      calcSectionTotal(sec);
+    }
+
+    function calcSectionTotal(sec) {
+      let baseTotal = 0;
+      let gstTotal = 0;
+      let finalTotal = 0;
+
+      sec.querySelectorAll('.rows tr').forEach(tr => {
+        baseTotal += parseFloat(tr.querySelector('.t-out').innerText) || 0;
+        gstTotal += parseFloat(tr.querySelector('.g-amt').innerText) || 0;
+        finalTotal += parseFloat(tr.querySelector('.f-out').innerText) || 0;
+      });
+
+      sec.querySelector('.sec-base-total').innerText = baseTotal.toFixed(2);
+      sec.querySelector('.sec-gst-total').innerText = gstTotal.toFixed(2);
+      sec.querySelector('.sec-final-total').innerText = finalTotal.toFixed(2);
+    }
+
+    function getKnownBrandsList() {
+      return categoryFilters
+        .filter(c => c !== 'All' && c !== 'Other')
+        .map(c => c.toLowerCase().trim());
+    }
+
+    function updateAllDropdowns() {
+      const knownBrands = getKnownBrandsList();
+
+      document.querySelectorAll('.m-list').forEach(list => {
+        list.innerHTML = '';
+        const filtered = masterData.slice(1).filter(i => {
+          if (boqFilter === 'All') return true;
+          const cat = (i[0] || "").toString().toLowerCase().trim();
+          const brand = (i[1] || "").toString().toLowerCase().trim();
+          const target = boqFilter.toLowerCase().trim();
+          if (target === 'other') {
+            return cat === 'other' || brand === 'other' || (!knownBrands.includes(brand) && !knownBrands.includes(cat));
+          }
+          return cat === target || brand === target;
+        });
+        filtered.forEach(i => {
+          const opt = document.createElement('option');
+          opt.value = i[2];
+          list.appendChild(opt);
+        });
+      });
+    }
+
+    function updateAdminDatalist() {
+      const datalist = document.getElementById('modelOptions');
+      if (!datalist) return;
+      datalist.innerHTML = '';
+      masterData.slice(1).forEach(item => {
+        if (item[2]) {
+          const opt = document.createElement('option');
+          opt.value = item[2];
+          datalist.appendChild(opt);
+        }
+      });
+    }
+
+    function autoFillAdmin(val) {
+      const found = masterData.find(i => i[2] && i[2].toString().trim() === val.trim());
+      if (found) {
+        document.getElementById('inCat').value = found[0] || '';
+        document.getElementById('inBrand').value = found[1] || '';
+        document.getElementById('inDesc').value = found[3] || '';
+      }
+    }
+
+    async function saveToSheet() {
+      const cat = document.getElementById('inCat').value;
+      const brand = document.getElementById('inBrand').value;
+      const model = document.getElementById('inModel').value;
+      const desc = document.getElementById('inDesc').value;
+
+      if (!model) {
+        Swal.fire('Error', 'Please enter Model No.', 'error');
+        return;
+      }
+
+      Swal.fire({ title: 'Saving to Cloud...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: cat, brand: brand, model: model, description: desc })
+        });
+        Swal.fire('Success!', 'Data saved to Google Sheet.', 'success');
+        cleanMasterInputs();
+        syncData();
+      } catch (err) {
+        Swal.fire('Error', 'Could not save data.', 'error');
+      }
+    }
+
+    function applySearchFilter(cat, btn) {
+      searchFilter = cat;
+      document.querySelectorAll('#searchFilters .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateSearchModelDropdown();
+    }
+
+    function updateSearchModelDropdown() {
+      const select = document.getElementById('modelSelect');
+      if (!select) return;
+      select.innerHTML = '<option value="">-- Choose Model --</option>';
+
+      const knownBrands = getKnownBrandsList();
+      const filtered = masterData.slice(1).filter(i => {
+        if (searchFilter === 'All') return true;
+        const cat = (i[0] || "").toString().toLowerCase().trim();
+        const brand = (i[1] || "").toString().toLowerCase().trim();
+        const target = searchFilter.toLowerCase().trim();
+        if (target === 'other') {
+          return cat === 'other' || brand === 'other' || (!knownBrands.includes(brand) && !knownBrands.includes(cat));
+        }
+        return cat === target || brand === target;
+      });
+
+      filtered.forEach(i => {
+        const opt = document.createElement('option');
+        opt.value = i[2];
+        opt.innerText = `${i[1]} - ${i[2]}`;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderDisplayTable() {
+      const val = document.getElementById('modelSelect').value;
+      const disp = document.getElementById('displayArea');
+      if (!val) {
+        disp.style.display = 'none';
+        return;
+      }
+
+      const found = masterData.find(i => i[2] && i[2].toString().trim() === val.trim());
+      if (found) {
+        document.getElementById('tdCat').innerText = found[0] || '-';
+        document.getElementById('tdBrand').innerText = found[1] || '-';
+        document.getElementById('tdModel').innerText = found[2] || '-';
+        document.getElementById('tdDescDisplay').innerText = found[3] || '-';
+        disp.style.display = 'block';
+      }
+    }
+
+    async function importExcel(e) {
+      const files = Array.from(e.target.files);
+      if (!files || files.length === 0) return;
+
+      const allSecs = document.querySelectorAll('.boq-section');
+      if (allSecs.length === 1 && allSecs[0].querySelectorAll('.rows tr').length === 0) {
+        allSecs[0].remove();
+      }
+
+      let firstSectionId = null;
+      let totalSheetsLoaded = 0;
+
+      for (const file of files) {
+        const fileName = file.name.replace(/\.[^/.]+$/, "");
+        const dataBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(new Uint8Array(dataBuffer), { type: 'array' });
+
+        if (!workbook || !workbook.SheetNames || workbook.SheetNames.length === 0) continue;
+
+        for (const sheetName of workbook.SheetNames) {
+          if (totalSheetsLoaded >= 20) {
+            Swal.fire('Limit Reached', 'Maximum 20 sheets limit reached.', 'warning');
+            break;
+          }
+
+          const worksheet = workbook.Sheets[sheetName];
+          if (!worksheet) continue;
+
+          const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+          if (!rows || rows.length < 1) continue;
+
+          const fullPageTitle = files.length > 1 ? `${fileName} (${sheetName})` : (workbook.SheetNames.length > 1 ? `${fileName} - ${sheetName}` : fileName);
+          const sid = addSection(fullPageTitle);
+          if (!firstSectionId) firstSectionId = sid;
+          totalSheetsLoaded++;
+
+          let headerIdx = -1;
+          let colMap = {
+            serial: null,
+            brand: null,
+            model: null,
+            desc: null,
+            unit: null,
+            price: null,
+            qty: null,
+            meter: null,
+            totalUnit: null,
+            gst: null,
+            gstAmount: null,
+            finalTotal: null
+          };
+
+          let bestHeaderScore = 0;
+          for (let i = 0; i < rows.length; i++) {
+            if (!rows[i]) continue;
+            const headerMatches = rows[i].map(c => String(c).toLowerCase().trim()).filter(c =>
+              c === 's.no' || c === 's no' || c.includes('serial') ||
+              c.includes('brand') || c.includes('make') || c.includes('manufacturer') ||
+              c.includes('model') || c.includes('description') || c.includes('item') ||
+              c.includes('unit') || c.includes('qty') || c.includes('quantity') || c.includes('meter') || c.includes('metre') ||
+              c.includes('unit price') ||
+              c.includes('gst') || c.includes('total price')
+            );
+
+            if (headerMatches.length >= 2 && headerMatches.length > bestHeaderScore) {
+              bestHeaderScore = headerMatches.length;
+              headerIdx = i;
+              colMap = { serial: null, brand: null, model: null, desc: null, unit: null, price: null, qty: null, meter: null, totalUnit: null, gst: null, gstAmount: null, finalTotal: null };
+              rows[i].forEach((colVal, colIdx) => {
+                const cName = String(colVal).toLowerCase().trim();
+                if (cName === 's.no' || cName === 's no' || cName.includes('serial')) colMap.serial = colIdx;
+                else if (cName.includes('brand') || cName.includes('make') || cName.includes('manufacturer')) colMap.brand = colIdx;
+                else if (cName.includes('model')) colMap.model = colIdx;
+                else if (cName.includes('desc') || cName.includes('item')) colMap.desc = colIdx;
+                else if (cName.includes('unit') && !cName.includes('unit price') && !cName.includes('total unit') && !cName.includes('unit no')) colMap.unit = colIdx;
+                else if (cName.includes('total unit')) colMap.totalUnit = colIdx;
+                else if (cName.includes('gst amount')) colMap.gstAmount = colIdx;
+                else if (cName.includes('total price') || cName.includes('with gst')) colMap.finalTotal = colIdx;
+                else if (cName.includes('unit price') || cName.includes('rate') || cName.includes('price')) colMap.price = colIdx;
+                else if (cName.includes('qty') || cName.includes('quantity')) colMap.qty = colIdx;
+                else if (cName.includes('meter') || cName.includes('metre') || cName === 'mtr') colMap.meter = colIdx;
+                else if (cName.includes('gst %') || cName.includes('gst rate') || cName === 'gst') colMap.gst = colIdx;
+              });
+            }
+          }
+
+          if (headerIdx !== -1) {
+            applyImportedHeaders(sid, rows[headerIdx], colMap);
+          }
+
+          const startIdx = (headerIdx !== -1) ? headerIdx + 1 : 0;
+          const seenRows = new Set();
+
+          for (let i = startIdx; i < rows.length; i++) {
+            const rData = rows[i];
+            if (!rData || rData.every(c => String(c).trim() === "")) continue;
+
+            const rowStrFull = rData.map(c => String(c).toLowerCase()).join(' ');
+            if (rowStrFull.includes('summary') || rowStrFull.includes('subtotal') || rowStrFull.includes('grand total') || (rowStrFull.includes('total') && !rowStrFull.includes('total price'))) {
+              continue;
+            }
+
+            const valueAt = index => index === null || index === undefined ? '' : String(rData[index] || '').trim();
+            const brand = valueAt(colMap.brand);
+            const model = valueAt(colMap.model);
+            const desc = valueAt(colMap.desc);
+            const price = parseFloat(valueAt(colMap.price)) || 0;
+            const qty = parseFloat(valueAt(colMap.qty)) || 1;
+            const meter = valueAt(colMap.meter);
+            const unit = valueAt(colMap.unit);
+            let gstRate = parseFloat(valueAt(colMap.gst)) || 18;
+            if (gstRate < 1 && gstRate > 0) {
+              gstRate = Math.round(gstRate * 100);
+            }
+
+            const uniqueKey = `${brand}_${model}_${price}_${qty}_${meter}`.toLowerCase();
+            if (seenRows.has(uniqueKey)) continue;
+            seenRows.add(uniqueKey);
+
+            const hasImportedData = rData.some((value, index) => index !== colMap.serial && String(value).trim() !== '');
+            if (brand || model || desc || price > 0 || hasImportedData) {
+              // Agar excel se import ho raha hai toh hum maan lete hain yeh sheet data hai, isliye rowIndex assign kar sakte hain ya sheet marker de sakte hain
+              const unitType = unit ? inferUnitType(unit, meter) : (colMap.meter !== null && colMap.meter !== undefined && meter ? 'MTR' : '');
+              const unitQuantity = unitType === 'MTR' && meter !== '' ? meter : qty;
+              addRow(sid, { brand, model, desc, unit, unitType, unitQuantity, price, qty, meter, gstRate, rowIndex: i + 1 });
+            }
+          }
+        }
+      }
+
+      if (firstSectionId) {
+        switchPage(firstSectionId);
+      }
+      e.target.value = '';
+    }
+
+    function pdfTextLines(items) {
+      const lines = [];
+      items.forEach(item => {
+        const text = String(item.str || '').trim();
+        if (!text) return;
+        const y = item.transform[5];
+        let line = lines.find(candidate => Math.abs(candidate.y - y) < 3);
+        if (!line) {
+          line = { y, items: [] };
+          lines.push(line);
+        }
+        line.items.push({ x: item.transform[4], width: item.width || 0, text });
+      });
+      return lines.sort((a, b) => b.y - a.y).map(line => ({
+        ...line,
+        items: line.items.sort((a, b) => a.x - b.x)
+      }));
+    }
+
+    function parsePdfPageRows(lines) {
+      const columnStarts = [];
+      const headerLineIndexes = new Set();
+      const hasMeterColumn = lines.some(line => {
+        const lineText = line.items.map(item => item.text.trim().toLowerCase()).join(' ');
+        return /meter|metre|\bmtr\b/.test(lineText)
+          && /\bqty\b|\bquantity\b/.test(lineText)
+          && /total unit|unit price/.test(lineText);
+      });
+      const headerMatchers = [
+        { index: 0, match: text => text.replace(/\s/g, '').includes('s.no') },
+        { index: 1, match: text => text.includes('brand') || text.includes('make') },
+        { index: 2, match: text => text.includes('model') },
+        { index: 3, match: text => text.includes('description') || text.includes('item') },
+        { index: 7, match: text => text.includes('total unit') },
+        { index: 4, match: text => text.includes('unit price') || text === 'unit' || text.includes('rate') },
+        { index: 5, match: text => text === 'qty' || text.includes('quantity') },
+        { index: 6, match: text => text.includes('meter') || text.includes('metre') || text === 'mtr' },
+        { index: 8, match: text => text === 'gst' || text.includes('gst%') || text.includes('gst %') },
+        { index: 9, match: text => text.includes('gst amount') },
+        { index: 10, match: text => text.includes('total price') || text.includes('with gst') }
+      ];
+      const outputIndex = index => !hasMeterColumn && index >= 6 ? index - 1 : index;
+
+      lines.forEach((line, lineIndex) => {
+        line.items.forEach(item => {
+          const text = item.text.toLowerCase().trim();
+          const matcher = headerMatchers.find(candidate => candidate.match(text));
+          const index = matcher ? outputIndex(matcher.index) : -1;
+          if (matcher && columnStarts[index] === undefined) {
+            columnStarts[index] = item.x + (item.width || 0) / 2;
+            headerLineIndexes.add(lineIndex);
+          }
+        });
+      });
+
+      const starts = columnStarts.map((x, index) => ({ x, index })).filter(item => Number.isFinite(item.x)).sort((a, b) => a.x - b.x);
+      if (starts.length < 4 || !headerLineIndexes.size) return [];
+      const headerBottomY = Math.min(...Array.from(headerLineIndexes).map(index => lines[index].y));
+      const boundaries = starts.slice(0, -1).map((start, index) => ({
+        x: (start.x + starts[index + 1].x) / 2,
+        left: start.index,
+        right: starts[index + 1].index
+      }));
+
+      const records = [];
+      records.headers = Array(hasMeterColumn ? 11 : 10).fill('');
+      lines.forEach((line, lineIndex) => {
+        if (!headerLineIndexes.has(lineIndex)) return;
+        line.items.forEach(item => {
+          const itemCenter = item.x + (item.width || 0) / 2;
+          let column = itemCenter < boundaries[0].x ? starts[0].index : starts[starts.length - 1].index;
+          boundaries.forEach(boundary => {
+            if (itemCenter >= boundary.x) column = boundary.right;
+          });
+          if (column < records.headers.length) {
+            records.headers[column] = `${records.headers[column]} ${item.text}`.trim();
+          }
+        });
+      });
+      lines.filter(line => line.y < headerBottomY - 3).forEach(line => {
+        const values = Array(hasMeterColumn ? 11 : 10).fill('');
+        line.items.forEach(item => {
+          const itemCenter = item.x + (item.width || 0) / 2;
+          let column = itemCenter < boundaries[0].x ? starts[0].index : starts[starts.length - 1].index;
+          boundaries.forEach(boundary => {
+            if (itemCenter >= boundary.x) column = boundary.right;
+          });
+          if (column < values.length) values[column] = `${values[column]} ${item.text}`.trim();
+        });
+
+        const serialValue = values[0].replace(/[^0-9]/g, '');
+        const firstItemCenter = line.items[0] ? line.items[0].x + (line.items[0].width || 0) / 2 : Infinity;
+        const startsInSerialColumn = firstItemCenter < boundaries[0].x;
+        if (startsInSerialColumn && serialValue && serialValue.length <= 4) {
+          values[0] = serialValue;
+          records.push(values);
+        } else if (records.length && values.some(Boolean)) {
+          records[records.length - 1][3] = `${records[records.length - 1][3]} ${values.filter(Boolean).join(' ')}`.trim();
+        }
+      });
+      return records;
+    }
+
+    function parsePdfPageRowsFallback(lines) {
+      const firstDataLine = lines.find(line => {
+        const firstText = line.items[0]?.text || '';
+        return /\d/.test(firstText) && line.items.length >= 4;
+      });
+      if (!firstDataLine) return [];
+
+      const starts = firstDataLine.items.slice(0, 10).map((item, index) => ({ x: item.x + (item.width || 0) / 2, index }));
+      if (starts.length < 2) return [];
+      const boundaries = starts.slice(0, -1).map((start, index) => ({
+        x: (start.x + starts[index + 1].x) / 2,
+        right: starts[index + 1].index
+      }));
+      const records = [];
+      records.headers = [];
+      lines.filter(line => line.y <= firstDataLine.y).forEach(line => {
+        const values = Array(10).fill('');
+        line.items.forEach(item => {
+          const itemCenter = item.x + (item.width || 0) / 2;
+          let column = itemCenter < boundaries[0].x ? 0 : starts[starts.length - 1].index;
+          boundaries.forEach(boundary => {
+            if (itemCenter >= boundary.x) column = boundary.right;
+          });
+          if (column < values.length) values[column] = `${values[column]} ${item.text}`.trim();
+        });
+        const serial = values[0].replace(/[^0-9]/g, '');
+        const firstItemCenter = line.items[0] ? line.items[0].x + (line.items[0].width || 0) / 2 : Infinity;
+        const startsInSerialColumn = firstItemCenter < boundaries[0].x;
+        if (startsInSerialColumn && serial && serial.length <= 4) {
+          values[0] = serial;
+          records.push(values);
+        } else if (records.length && values.some(Boolean)) {
+          records[records.length - 1][3] = `${records[records.length - 1][3]} ${values.filter(Boolean).join(' ')}`.trim();
+        }
+      });
+      return records;
+    }
+
+    async function parsePdfPageWithOcr(page) {
+      if (!window.Tesseract) return [];
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      const context = canvas.getContext('2d');
+      await page.render({ canvasContext: context, viewport }).promise;
+      const result = await Tesseract.recognize(canvas, 'eng');
+      const items = (result.data.words || []).map(word => ({
+        str: word.text,
+        width: word.bbox.x1 - word.bbox.x0,
+        transform: [1, 0, 0, 1, word.bbox.x0, canvas.height - word.bbox.y1]
+      }));
+      const lines = pdfTextLines(items);
+      const rows = parsePdfPageRows(lines);
+      return rows.length ? rows : parsePdfPageRowsFallback(lines);
+    }
+
+    function applyPdfHeaders(sid, headers) {
+      if (!headers || !headers.some(header => String(header || '').trim())) return;
+      const headerCells = document.querySelectorAll(`#${sid} thead th`);
+      headers.forEach((header, index) => {
+        const text = String(header || '').replace(/\s+/g, ' ').trim();
+        if (headerCells[index] && text) headerCells[index].innerText = text;
+      });
+    }
+
+    async function importPdf(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      if (!window.pdfjsLib) {
+        Swal.fire('PDF Error', 'PDF import library load nahi hui. Internet connection check karein.', 'error');
+        return;
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      const emptySections = document.querySelectorAll('.boq-section');
+      if (emptySections.length === 1 && emptySections[0].querySelectorAll('.rows tr').length === 0) emptySections[0].remove();
+      let firstSectionId = null;
+      let importedRows = 0;
+
+      for (const file of files) {
+        let pdfRows = [];
+        let pdfHeaders = [];
+        try {
+          const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+          for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+            const page = await pdf.getPage(pageNumber);
+            const content = await page.getTextContent();
+            const pageLines = pdfTextLines(content.items);
+            const parsedRows = parsePdfPageRows(pageLines);
+            const pageRows = parsedRows.length ? parsedRows : parsePdfPageRowsFallback(pageLines);
+            if (pageRows.length) {
+              if (!pdfHeaders.length && pageRows.headers) pdfHeaders = pageRows.headers;
+              pdfRows.push(...pageRows);
+            } else if (window.Tesseract) {
+              const ocrRows = await parsePdfPageWithOcr(page);
+              if (!pdfHeaders.length && ocrRows.headers) pdfHeaders = ocrRows.headers;
+              pdfRows.push(...ocrRows);
+            }
+          }
+        } catch (error) {
+          console.error('PDF import error:', error);
+          Swal.fire('PDF Import Error', `${file.name} read nahi ho paayi. PDF file check karke dobara try karein.`, 'error');
+          continue;
+        }
+        if (!pdfRows.length) {
+          Swal.fire('PDF Import', 'PDF se table rows read nahi ho paayi. Kripya clear table PDF use karein ya PDF ko OCR ke baad dobara try karein.', 'warning');
+          continue;
+        }
+        const sid = addSection(file.name.replace(/\.pdf$/i, ''));
+        if (!firstSectionId) firstSectionId = sid;
+        applyPdfHeaders(sid, pdfHeaders);
+        const pdfHasMeterColumn = pdfHeaders.some(header => /meter|metre|\bmtr\b/i.test(String(header || '')));
+        pdfRows.forEach(values => {
+          const price = parseFloat(values[4].replace(/[^0-9.-]/g, '')) || 0;
+          const qty = parseFloat(values[5].replace(/[^0-9.-]/g, '')) || 1;
+          const meter = pdfHasMeterColumn ? values[6] : '';
+          const gstRateIndex = pdfHasMeterColumn ? 8 : 7;
+          const gstRate = parseFloat(values[gstRateIndex].replace(/[^0-9.-]/g, '')) || 18;
+          addRow(sid, { brand: values[1], model: values[2], desc: values[3], price, qty, meter, gstRate, rowIndex: importedRows + 1 });
+          importedRows++;
+        });
+      }
+      if (firstSectionId) switchPage(firstSectionId);
+      e.target.value = '';
+    }
+
+    async function promptPdfExportOptions() {
+      const sections = document.querySelectorAll('.boq-section');
+      if (sections.length === 0) {
+        Swal.fire('No Data', 'PDF banane ke liye koi page nahi hai.', 'warning');
+        return;
+      }
+
+      let optionsHtml = '<option value="all">📦 All Pages (Combined in one PDF)</option>';
+      sections.forEach((sec, idx) => {
+        const titleInput = sec.querySelector('.sec-name');
+        const pageName = titleInput ? titleInput.value.trim() : `Page ${idx + 1}`;
+        optionsHtml += `<option value="${sec.id}">📄 Specific Page: ${pageName}</option>`;
+      });
+
+      const { value: exportChoice } = await Swal.fire({
+        title: '📄 Download PDF Options',
+        html: `
+          <p style="text-align:left; font-size:13px; color:#555; margin-bottom:8px;">Aap kaun sa data download karna chahte hain?</p>
+          <select id="swalPdfExportTarget" class="swal2-input" style="width:90%; font-size:14px; margin-top:5px;">
+            ${optionsHtml}
+          </select>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Next ➔',
+        confirmButtonColor: '#c0392b',
+        preConfirm: () => document.getElementById('swalPdfExportTarget').value
+      });
+
+      if (!exportChoice) return;
+
+      const sectionsToExport = exportChoice === 'all'
+        ? Array.from(sections)
+        : [document.getElementById(exportChoice)];
+      const defaultName = exportChoice === 'all'
+        ? `BOQ_Design_PDF_${new Date().toISOString().slice(0, 10)}`
+        : (sectionsToExport[0].querySelector('.sec-name')?.value.trim() || 'BOQ_Report');
+
+      const { value: fileName } = await Swal.fire({
+        title: 'Enter File Name',
+        input: 'text',
+        inputLabel: 'File Name for PDF',
+        inputValue: defaultName,
+        showCancelButton: true,
+        inputValidator: value => !value || !value.trim() ? 'File name cannot be empty!' : undefined
+      });
+
+      if (fileName) exportPdfProcess(sectionsToExport, fileName.trim());
+    }
+
+    function exportPdfProcess(sectionsToExport, fileNameStr) {
+      if (!window.jspdf || typeof window.jspdf.jsPDF !== 'function') {
+        Swal.fire('PDF Error', 'PDF library load nahi ho paayi. Internet connection check karke dobara try karein.', 'error');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const headers = ['S.No', 'Brand', 'Model No', 'Description', 'Unit', 'Unit Price (INR)', 'Qty', 'Meter', 'Total Unit Price (INR)', 'GST %', 'GST Amount (INR)', 'Total Price With GST (INR)'];
+
+      sectionsToExport.forEach((sec, sectionIndex) => {
+        if (!sec) return;
+        if (sectionIndex > 0) doc.addPage();
+
+        const titleInput = sec.querySelector('.sec-name');
+        const pageTitle = titleInput ? titleInput.value.trim() : `Page ${sectionIndex + 1}`;
+        const hasPhotoColumn = Boolean(sec.querySelector('.photo-header'));
+        const headingColor = getSectionHeadingColor(sec);
+        const headingFontSize = getSectionHeadingFontSize(sec);
+        const headingFontStyle = getSectionHeadingFontStyle(sec);
+        const exportHeaders = hasPhotoColumn ? [...headers, 'Product Photo'] : headers;
+        doc.setFontSize(16);
+        doc.setTextColor(44, 62, 80);
+        doc.text(pageTitle || `Page ${sectionIndex + 1}`, 14, 15);
+
+        const body = [];
+        const rowHighlightColors = [];
+        const rowPhotoData = [];
+        let baseTotal = 0;
+        let gstTotal = 0;
+        let finalTotal = 0;
+        sec.querySelectorAll('.rows tr').forEach((tr, rowIndex) => {
+          const price = parseFloat(tr.querySelector('.p-in')?.value) || 0;
+          const calculationQty = getRowCalculationQuantity(tr);
+          const qty = calculationQty;
+          const gstRate = parseFloat(tr.querySelector('.g-in')?.value) || 0;
+          const total = price * calculationQty;
+          const gstAmount = total * gstRate / 100;
+          const withGst = total + gstAmount;
+          baseTotal += total;
+          gstTotal += gstAmount;
+          finalTotal += withGst;
+          const rowData = [
+            rowIndex + 1,
+            getEditorTextValue(tr.querySelector('.b-in')),
+            getEditorTextValue(tr.querySelector('.m-in')),
+            getEditorTextValue(tr.querySelector('.d-in')),
+            tr.querySelector('.unit-type').value,
+            price.toFixed(2),
+            qty,
+            '',
+            total.toFixed(2),
+            `${gstRate}%`,
+            gstAmount.toFixed(2),
+            withGst.toFixed(2)
+          ];
+          const photoData = hasPhotoColumn ? getProductPhotoData(tr) : null;
+          if (hasPhotoColumn) rowData.push('');
+          body.push(rowData);
+          rowHighlightColors.push(getRowHighlightColor(tr));
+          rowPhotoData.push(photoData);
+        });
+
+        const totalRow = ['', 'TOTAL', '', '', '', '', '', '', baseTotal.toFixed(2), '', gstTotal.toFixed(2), finalTotal.toFixed(2)];
+        if (hasPhotoColumn) totalRow.push('');
+        body.push(totalRow);
+        doc.autoTable({
+          head: [exportHeaders],
+          body,
+          startY: 21,
+          theme: 'grid',
+          styles: { fontSize: 8.5, cellPadding: 1.8, valign: 'middle', lineColor: [0, 0, 0], lineWidth: 0.2 },
+          headStyles: { fillColor: hexToRgb(headingColor), textColor: [0, 0, 0], fontSize: headingFontSize, fontStyle: headingFontStyle, lineColor: [0, 0, 0], lineWidth: 0.2 },
+          footStyles: { fillColor: [252, 243, 207], textColor: [211, 84, 0], fontStyle: 'bold', lineColor: [0, 0, 0], lineWidth: 0.2 },
+          didParseCell: data => {
+            if (data.section === 'body' && hasPhotoColumn && data.column.index === exportHeaders.length - 1 && data.row.index < rowPhotoData.length) {
+              data.cell.styles.minCellHeight = 18;
+            }
+            if (data.row.index === body.length - 1) {
+              data.cell.styles.fontStyle = 'bold';
+            } else if (rowHighlightColors[data.row.index]) {
+              data.cell.styles.fillColor = hexToRgb(rowHighlightColors[data.row.index]);
+            }
+          },
+          didDrawCell: data => {
+            const photoColumnIndex = exportHeaders.length - 1;
+            const photoData = rowPhotoData[data.row.index];
+            if (data.section === 'body' && hasPhotoColumn && data.column.index === photoColumnIndex && photoData) {
+              const imageWidth = Math.min(data.cell.width - 2, 22);
+              const imageHeight = Math.min(data.cell.height - 2, 16);
+              doc.addImage(photoData, getImageFormat(photoData), data.cell.x + 1, data.cell.y + 1, imageWidth, imageHeight);
+            }
+          },
+          columnStyles: {
+            0: { cellWidth: 10 },
+            3: { cellWidth: 65, fontSize: 7.5, cellPadding: 1.5 },
+            5: { cellWidth: 12 },
+            ...(hasPhotoColumn ? { 12: { cellWidth: 24 } } : {})
+          }
+        });
+
+        const savedTerms = localStorage.getItem('boq_global_terms');
+        if (termsIncludedInExport && savedTerms && savedTerms.trim()) {
+          const signatory = JSON.parse(localStorage.getItem('boq_signatory_details') || '{}');
+          const companyName = signatory.termsCompanyName || 'Univeso';
+          const signerName = signatory.termsSignerName || '';
+          const signerRole = signatory.termsSignerRole || '';
+          const signerPhone = signatory.termsSignerPhone || '';
+          const termLines = doc.splitTextToSize(savedTerms.trim(), 265);
+          const tableEnd = doc.lastAutoTable?.finalY || 25;
+          let termsY = tableEnd + 8;
+          const requiredHeight = 18 + termLines.length * 4 + 35;
+
+          if (termsY + requiredHeight > 190) {
+            doc.addPage();
+            termsY = 18;
+          }
+
+          doc.setFontSize(11);
+          doc.setFont(undefined, 'bold');
+          doc.setTextColor(44, 62, 80);
+          doc.text('Terms & Conditions:', 14, termsY);
+          doc.setFontSize(9);
+          doc.setFont(undefined, 'normal');
+          doc.setTextColor(70, 70, 70);
+          doc.text(termLines, 14, termsY + 6, { lineHeightFactor: 1.35 });
+
+          const signatureY = termsY + 12 + termLines.length * 4;
+          doc.setFontSize(9);
+          doc.setFont(undefined, 'bold');
+          doc.setTextColor(44, 62, 80);
+          doc.text(`For ${companyName}`, 14, signatureY);
+          doc.setFont(undefined, 'normal');
+          doc.text(signerName, 14, signatureY + 6);
+          doc.text(signerRole, 14, signatureY + 11);
+          doc.text(signerPhone, 14, signatureY + 16);
+
+          if (stampImageData) {
+            const stampFormat = stampImageData.includes('image/png') ? 'PNG' : 'JPEG';
+            doc.addImage(stampImageData, stampFormat, 105, signatureY + 2, 30, 18);
+          }
+          if (signatureImageData) {
+            const signatureFormat = signatureImageData.includes('image/png') ? 'PNG' : 'JPEG';
+            doc.addImage(signatureImageData, signatureFormat, 190, signatureY + 2, 38, 15);
+          }
+          doc.setFontSize(8);
+          doc.setTextColor(100, 100, 100);
+          if (stampImageData) {
+            doc.text('STAMP', 115, signatureY + 24, { align: 'center' });
+          }
+          if (signatureImageData) {
+            doc.text('SIGNATURE', 209, signatureY + 22, { align: 'center' });
+          }
+        }
+      });
+
+      doc.save(`${fileNameStr}.pdf`);
+      Swal.fire('Export Successful!', `File "${fileNameStr}.pdf" successfully downloaded.`, 'success');
+    }
+
+    async function promptExportOptions() {
+      const sections = document.querySelectorAll('.boq-section');
+      if (sections.length === 0) {
+        Swal.fire('No Data', 'Export karne ke liye koi page nahi hai.', 'warning');
+        return;
+      }
+
+      let optionsHtml = '<option value="all">📦 All Pages (Combined in one Excel with multi-sheets)</option>';
+      sections.forEach((sec, idx) => {
+        const titleInput = sec.querySelector('.sec-name');
+        const pageName = titleInput ? titleInput.value.trim() : `Page ${idx + 1}`;
+        optionsHtml += `<option value="${sec.id}">📄 Specific Page: ${pageName}</option>`;
+      });
+
+      const { value: exportChoice } = await Swal.fire({
+        title: '📥 Download Excel Options',
+        html: `
+          <p style="text-align:left; font-size:13px; color:#555; margin-bottom:8px;">Aap kaun sa data download karna chahte hain?</p>
+          <select id="swalExportTarget" class="swal2-input" style="width:90%; font-size:14px; margin-top:5px;">
+            ${optionsHtml}
+          </select>
+        `,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Next ➔',
+        confirmButtonColor: '#1d6f42',
+        preConfirm: () => {
+          return document.getElementById('swalExportTarget').value;
+        }
+      });
+
+      if (!exportChoice) return;
+
+      if (exportChoice === 'all') {
+        const { value: customFileName } = await Swal.fire({
+          title: 'Enter File Name',
+          input: 'text',
+          inputLabel: 'File Name for Combined Report',
+          inputValue: `BOQ_Design_Export_${new Date().toISOString().slice(0, 10)}`,
+          showCancelButton: true,
+          inputValidator: (value) => {
+            if (!value || !value.trim()) return 'File name cannot be empty!';
+          }
+        });
+
+        if (customFileName) {
+          exportExcelProcess(sections, customFileName.trim());
+        }
+      } else {
+        const targetSec = document.getElementById(exportChoice);
+        if (!targetSec) return;
+
+        const titleInput = targetSec.querySelector('.sec-name');
+        const defaultName = titleInput ? titleInput.value.trim() : 'BOQ_Report';
+
+        const { value: singleFileName } = await Swal.fire({
+          title: 'Enter File Name',
+          input: 'text',
+          inputLabel: 'File Name for this Page',
+          inputValue: defaultName,
+          showCancelButton: true,
+          inputValidator: (value) => {
+            if (!value || !value.trim()) return 'File name cannot be empty!';
+          }
+        });
+
+        if (singleFileName) {
+          exportExcelProcess([targetSec], singleFileName.trim());
+        }
+      }
+    }
+
+    async function exportExcelProcess(sectionsToExport, fileNameStr) {
+      const workbook = new ExcelJS.Workbook();
+      workbook.calcProperties.fullCalcOnLoad = true;
+
+      sectionsToExport.forEach((sec, idx) => {
+        const titleInput = sec.querySelector('.sec-name');
+        let sheetTitle = titleInput ? titleInput.value.trim() : `Page ${idx + 1}`;
+        sheetTitle = sheetTitle.replace(/[\/*?:[\]]/g, '').substring(0, 30) || `Sheet${idx + 1}`;
+
+        const sheet = workbook.addWorksheet(sheetTitle);
+
+        const hasPhotoColumn = Boolean(sec.querySelector('.photo-header'));
+        const headingColor = getSectionHeadingColor(sec);
+        const headingFontSize = getSectionHeadingFontSize(sec);
+        const headingFontStyle = getSectionHeadingFontStyle(sec);
+        const headers = ['S.No', 'Brand', 'Model No', 'Description', 'Unit', 'Unit Price (₹)', 'Qty', 'Total Unit Price (₹)', 'GST %', 'GST Amount (₹)', 'Total Price With GST (₹)'];
+        if (hasPhotoColumn) headers.push('Product Photo');
+        const photoColumnIndex = headers.length;
+        const headerRow = sheet.addRow(headers);
+        headerRow.height = 26;
+
+        headerRow.eachCell(cell => {
+          cell.font = { name: 'Calibri', size: headingFontSize, bold: headingFontStyle.includes('bold'), italic: headingFontStyle.includes('italic'), color: { argb: '000000' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(headingColor) } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = {
+            top: { style: 'thin', color: { argb: '000000' } },
+            left: { style: 'thin', color: { argb: '000000' } },
+            bottom: { style: 'thin', color: { argb: '000000' } },
+            right: { style: 'thin', color: { argb: '000000' } }
+          };
+        });
+
+        const rows = sec.querySelectorAll('.rows tr');
+        rows.forEach((tr, rIdx) => {
+          const brand = getEditorTextValue(tr.querySelector('.b-in'));
+          const model = getEditorTextValue(tr.querySelector('.m-in'));
+          const desc = getEditorTextValue(tr.querySelector('.d-in')).replace(/\r\n/g, '\n');
+          const price = parseFloat(tr.querySelector('.p-in').value) || 0;
+          const calculationQty = getRowCalculationQuantity(tr);
+          const qty = calculationQty;
+          const total = price * calculationQty;
+
+          const gstValNum = parseFloat(tr.querySelector('.g-in').value) || 0;
+          const gstAmt = (total * gstValNum) / 100;
+          const finalTotal = total + gstAmt;
+
+          const unit = tr.querySelector('.unit-type').value;
+          const rowValues = [
+            rIdx + 1, brand, model, desc, unit, price, qty, total, gstValNum, gstAmt, finalTotal
+          ];
+          const photoData = hasPhotoColumn ? getProductPhotoData(tr) : null;
+          if (hasPhotoColumn) rowValues.push('');
+          const dataRow = sheet.addRow(rowValues);
+          dataRow.getCell(8).value = { formula: `F${dataRow.number}*G${dataRow.number}`, result: total };
+          dataRow.getCell(10).value = { formula: `H${dataRow.number}*I${dataRow.number}/100`, result: gstAmt };
+          dataRow.getCell(11).value = { formula: `H${dataRow.number}+J${dataRow.number}`, result: finalTotal };
+
+          const descriptionLineCount = getWrappedLineCount(desc, 62);
+          dataRow.height = Math.max(18, descriptionLineCount * 12 + (photoData ? 72 : 6));
+          dataRow.alignment = { vertical: 'middle' };
+
+          dataRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+          dataRow.getCell(2).alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          dataRow.getCell(3).alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          const descCell = dataRow.getCell(4);
+          descCell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true, shrinkToFit: false };
+          descCell.font = { name: 'Calibri', size: 10 };
+          dataRow.getCell(5).alignment = { horizontal: 'center', vertical: 'middle' };
+          dataRow.getCell(6).alignment = { horizontal: 'center', vertical: 'middle' };
+          dataRow.getCell(7).alignment = { horizontal: 'center', vertical: 'middle' };
+          dataRow.getCell(8).alignment = { horizontal: 'center', vertical: 'middle' };
+          dataRow.getCell(9).alignment = { horizontal: 'center', vertical: 'middle' };
+          dataRow.getCell(10).alignment = { horizontal: 'center', vertical: 'middle' };
+          dataRow.getCell(11).alignment = { horizontal: 'center', vertical: 'middle' };
+          if (hasPhotoColumn) {
+            dataRow.getCell(photoColumnIndex).alignment = { horizontal: 'center', vertical: 'middle' };
+          }
+
+          dataRow.getCell(6).numberFormat = '₹#,##0.00';
+          dataRow.getCell(8).numberFormat = '₹#,##0.00';
+          dataRow.getCell(9).numberFormat = '0.##"%"';
+          dataRow.getCell(10).numberFormat = '₹#,##0.00';
+          dataRow.getCell(11).numberFormat = '₹#,##0.00';
+
+          const highlightColor = getRowHighlightColor(tr);
+          if (highlightColor) {
+            dataRow.eachCell({ includeEmpty: true }, cell => {
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(highlightColor) } };
+            });
+          }
+
+          if (photoData) {
+            const imageId = workbook.addImage({ base64: photoData, extension: getImageFormat(photoData).toLowerCase() });
+            sheet.addImage(imageId, {
+              tl: { col: photoColumnIndex - 1, row: dataRow.number - 1 },
+              ext: { width: 95, height: 65 }
+            });
+          }
+
+          dataRow.eachCell(cell => {
+            cell.border = {
+              top: { style: 'thin', color: { argb: '000000' } },
+              left: { style: 'thin', color: { argb: '000000' } },
+              bottom: { style: 'thin', color: { argb: '000000' } },
+              right: { style: 'thin', color: { argb: '000000' } }
+            };
+          });
+        });
+
+        let baseTotal = 0;
+        let gstTotal = 0;
+        let finalTotal = 0;
+        rows.forEach((tr) => {
+          const rowPrice = parseFloat(tr.querySelector('.p-in').value) || 0;
+          const rowQty = getRowCalculationQuantity(tr);
+          const rowGstRate = parseFloat(tr.querySelector('.g-in').value) || 0;
+          const rowTotal = rowPrice * rowQty;
+          const rowGstAmount = (rowTotal * rowGstRate) / 100;
+
+          baseTotal += rowTotal;
+          gstTotal += rowGstAmount;
+          finalTotal += rowTotal + rowGstAmount;
+        });
+
+        const firstDataRow = 2;
+        const lastDataRow = rows.length + 1;
+        const sumFormula = (column, result) => rows.length
+          ? { formula: `SUM(${column}${firstDataRow}:${column}${lastDataRow})`, result }
+          : { formula: '0', result: 0 };
+        const footerRow = sheet.addRow([
+          '', 'TOTAL', '', '', '', '', '',
+          sumFormula('H', baseTotal), '',
+          sumFormula('J', gstTotal), sumFormula('K', finalTotal)
+        ]);
+        footerRow.height = 24;
+
+        footerRow.eachCell((cell, colNumber) => {
+          cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'D35400' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FCF3CF' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          cell.border = {
+            top: { style: 'medium', color: { argb: 'F39C12' } },
+            left: { style: 'thin', color: { argb: 'F39C12' } },
+            bottom: { style: 'medium', color: { argb: 'F39C12' } },
+            right: { style: 'thin', color: { argb: 'F39C12' } }
+          };
+          if ([8, 10, 11].includes(colNumber)) {
+            cell.numberFormat = '#,##0.00';
+          }
+        });
+
+        const savedTerms = localStorage.getItem('boq_global_terms');
+        const shouldAddTerms = termsIncludedInExport && savedTerms && savedTerms.trim();
+        if (shouldAddTerms) {
+          const signatory = JSON.parse(localStorage.getItem('boq_signatory_details') || '{}');
+          const companyName = signatory.termsCompanyName || 'VisioTech Services';
+          const signerName = signatory.termsSignerName || '';
+          const signerRole = signatory.termsSignerRole || '';
+          const signerPhone = signatory.termsSignerPhone || '';
+          const border = {
+            top: { style: 'thin', color: { argb: 'D9D9D9' } },
+            left: { style: 'thin', color: { argb: 'D9D9D9' } },
+            bottom: { style: 'thin', color: { argb: 'D9D9D9' } },
+            right: { style: 'thin', color: { argb: 'D9D9D9' } }
+          };
+
+          sheet.addRow([]);
+          const termsHeader = sheet.addRow(['Terms & Conditions:']);
+          sheet.mergeCells(`A${termsHeader.number}:K${termsHeader.number}`);
+          termsHeader.font = { name: 'Calibri', size: 11, bold: true };
+          termsHeader.alignment = { horizontal: 'left', vertical: 'middle' };
+
+          savedTerms.split(/\r?\n/).filter(line => line.trim()).forEach((line, termIndex) => {
+            const termRow = sheet.addRow([termIndex + 1, line.trim()]);
+            sheet.mergeCells(`B${termRow.number}:K${termRow.number}`);
+            termRow.height = 20;
+            termRow.getCell(1).alignment = { horizontal: 'center', vertical: 'middle' };
+            termRow.getCell(2).alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
+            termRow.font = { name: 'Calibri', size: 10 };
+            termRow.eachCell({ includeEmpty: true }, cell => { cell.border = border; });
+          });
+
+          const companyRow = sheet.addRow([`For ${companyName}`]);
+          sheet.mergeCells(`A${companyRow.number}:E${companyRow.number}`);
+          sheet.mergeCells(`F${companyRow.number}:H${companyRow.number}`);
+          sheet.mergeCells(`I${companyRow.number}:K${companyRow.number}`);
+          companyRow.font = { name: 'Calibri', size: 11, bold: true };
+          companyRow.alignment = { horizontal: 'left', vertical: 'middle' };
+
+          const signerRow = sheet.addRow([signerName]);
+          sheet.mergeCells(`A${signerRow.number}:E${signerRow.number}`);
+          signerRow.font = { name: 'Calibri', size: 10 };
+          const roleRow = sheet.addRow([signerRole]);
+          sheet.mergeCells(`A${roleRow.number}:E${roleRow.number}`);
+          roleRow.font = { name: 'Calibri', size: 10 };
+          const phoneRow = sheet.addRow([signerPhone]);
+          sheet.mergeCells(`A${phoneRow.number}:E${phoneRow.number}`);
+          phoneRow.font = { name: 'Calibri', size: 10 };
+
+          const imageRow = sheet.addRow(['', '', '', '', '', stampImageData ? 'STAMP' : '', '', '', signatureImageData ? 'SIGNATURE' : '', '', '']);
+          imageRow.height = 70;
+          sheet.mergeCells(`A${imageRow.number}:E${imageRow.number}`);
+          sheet.mergeCells(`F${imageRow.number}:H${imageRow.number}`);
+          sheet.mergeCells(`I${imageRow.number}:K${imageRow.number}`);
+          imageRow.getCell(6).alignment = { horizontal: 'center', vertical: 'bottom' };
+          imageRow.getCell(9).alignment = { horizontal: 'center', vertical: 'bottom' };
+          imageRow.font = { name: 'Calibri', size: 9, italic: true, color: { argb: '666666' } };
+
+          try {
+            const imageRowAnchor = imageRow.number - 1;
+            if (stampImageData) {
+              const stampId = workbook.addImage({
+                base64: stampImageData.split(',')[1],
+                extension: stampImageData.includes('image/png') ? 'png' : 'jpeg'
+              });
+              sheet.addImage(stampId, {
+                tl: { col: 5, row: imageRowAnchor },
+                ext: { width: 100, height: 58 }
+              });
+            }
+            if (signatureImageData) {
+              const signatureId = workbook.addImage({
+                base64: signatureImageData.split(',')[1],
+                extension: signatureImageData.includes('image/png') ? 'png' : 'jpeg'
+              });
+              sheet.addImage(signatureId, {
+                tl: { col: 8, row: imageRowAnchor },
+                ext: { width: 125, height: 48 }
+              });
+            }
+          } catch (err) {
+            console.warn('Stamp or signature image could not be added to Excel export:', err);
+          }
+        }
+
+        sheet.columns.forEach((column, colIdx) => {
+          let maxLength = 0;
+          column.eachCell({ includeEmpty: true }, (cell, rowNumber) => {
+            if (rowNumber <= sheet.rowCount) {
+              const columnHeader = sheet.getCell(1, colIdx + 1).value ? String(sheet.getCell(1, colIdx + 1).value) : '';
+              const cellValue = cell.value ? String(cell.value) : '';
+              const cleanValue = cellValue.replace(/\r?\n/g, ' ');
+              const valLen = Math.max(columnHeader.length, cleanValue.length);
+              if (valLen > maxLength) {
+                maxLength = valLen;
+              }
+            }
+          });
+
+          if (colIdx === 0) column.width = 8;
+          else if (colIdx === 1) column.width = Math.max(18, Math.min(30, maxLength + 4));
+          else if (colIdx === 2) column.width = Math.max(22, Math.min(35, maxLength + 4));
+          else if (colIdx === 3) {
+            const descAutoWidth = Math.max(30, Math.min(52, maxLength * 0.85 + 8));
+            column.width = descAutoWidth;
+            column.alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+          }
+          else if (colIdx === 4) column.width = Math.max(18, Math.min(30, maxLength + 4));
+          else if (colIdx === 5) column.width = Math.max(12, Math.min(18, maxLength + 4));
+          else if (colIdx === 6) column.width = Math.max(12, Math.min(18, maxLength + 4));
+          else if (colIdx === 7) column.width = Math.max(18, Math.min(28, maxLength + 4));
+          else if (colIdx === 8) column.width = Math.max(14, Math.min(18, maxLength + 4));
+          else if (colIdx === 9) column.width = Math.max(18, Math.min(28, maxLength + 4));
+          else if (colIdx === 10) column.width = Math.max(18, Math.min(30, maxLength + 4));
+          else if (colIdx === 11 && hasPhotoColumn) column.width = 18;
+          else column.width = Math.max(15, maxLength + 3);
+        });
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      saveAs(blob, `${fileNameStr}.xlsx`);
+      Swal.fire('Export Successful!', `File "${fileNameStr}.xlsx" successfully downloaded.`, 'success');
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Repair Management System</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Poppins, Arial;
+      background: #dae9f7;
+      margin: 0;
+      padding: 15px
+    }
+
+    .container {
+      max-width: 2000px;
+      margin: auto
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .08)
+    }
+
+    h1,
+    h2 {
+      text-align: center
+    }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px
+    }
+
+    .addBtn {
+      background: #f0e003;
+      color: #070606
+    }
+
+    .histBtn {
+      background: #6eec19;
+      color: #0e0d0d
+    }
+
+    .save {
+      background: #4CAF50;
+      color: #080808
+    }
+
+    .reset {
+      background: #f44336;
+      color: #070707
+    }
+
+    .edit {
+      background: #f80f07;
+      color: #000000;
+      min-width: 60px;
+      padding: 5px 10px;
+    }
+
+    .hidden {
+      display: none
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 13px
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #0e0d0d;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      height: 70px
+    }
+
+    .search-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .search-box button {
+      width: 100%;
+      height: 100%;
+      background: #1976D2;
+      color: #111111;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    th,
+    td {
+      border: 2px solid #0e0d0d;
+      padding: 6px;
+      font-size: 14px;
+      text-align: center;
+      word-wrap: break-word
+    }
+
+    th {
+      background: #1976D2;
+      color: #0a0a0a;
+      position: sticky;
+      top: 0
+    }
+
+    tr:nth-child(even) {
+      background: #f9f9f9
+    }
+
+    .row-red {
+      background-color: #f7f584 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Repair Management System</h1>
+    <div style="text-align:center;margin-bottom:15px">
+      <button class="addBtn" onclick="showAdd()">➕ Add Repair</button>
+      <button class="histBtn" onclick="showHistory()">📜 Repair History</button>
+    </div>
+
+    <div id="addSection" class="card">
+      <h2>Add / Edit Repair</h2>
+      <input type="hidden" id="editSerial">
+      <input type="hidden" id="editCategory">
+      <input type="hidden" id="editModel">
+      <input type="hidden" id="editDate">
+      <input type="hidden" id="editKey">
+      <input type="hidden" id="editMode">
+      <div class="form-grid">
+        <div><label>Repair In Date</label><input type="date" id="repairindate"></div>
+        <div><label>Who Received</label><input id="whoreceived"></div>
+        <div><label>Reference By</label>
+          <select id="receivedby">
+            <option value="">Select</option>
+            <option>Raman Sir</option>
+            <option>Vinod Sir</option>
+            <option>Anil Sir</option>
+            <option>Ravindra Sir</option>
+            <option>Shubra Ma'am</option>
+            <option>Neeraj Sir</option>
+            <option>Probhjot Sir</option>
+            <option>Md Neyaj</option>
+            <option>Vivek Sharma</option>
+            <option>Team</option>
+          </select>
+        </div>
+        <div><label>Category</label>
+          <select id="category">
+            <option value="">Select</option>
+            <option>Lumens</option>
+            <option>Cypress</option>
+            <option>BXB</option>
+            <option>AHA</option>
+            <option>Amplimic</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div><label>Model No</label><input id="model"></div>
+        <div><label>Serial No</label><input id="serialno"></div>
+        <div><label>Warranty Status</label>
+          <select id="warrantystatus">
+            <option value="">Select</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div><label>Qty</label><input id="qty"></div>
+        <div><label>Company Name / Address</label><textarea id="addresscompanyname"></textarea></div>
+        <div><label>Issue</label><textarea id="issues"></textarea></div>
+        <div><label>Status</label>
+          <select id="repairstatus">
+            <option value="">Select</option>
+            <option>Under Repairing</option>
+            <option>Repaired</option>
+            <option>No Issue Found</option>
+            <option>Out Without Repair</option>
+            <option>Waiting for parts</option>
+            <option>Waiting for Customer confirmation</option>
+          </select>
+        </div>
+        <div><label>Faulty Part No</label><input id="faultypartno"></div>
+        <div><label>Good Part No</label><input id="goodpartno"></div>
+        <div><label>Repair By</label><input id="repairby"></div>
+        <div><label>Repaire Date</label><input type="date" id="repairoutdate"></div>
+        <div><label>Remark</label><input id="remark"></div>
+      </div>
+      <br>
+      <button class="save" onclick="saveRepair()">Save</button>
+      <button class="reset" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div id="historySection" class="card hidden">
+      <h2>Repair History</h2>
+      <div class="search-box">
+        <select id="searchStatus" onchange="applySearch()">
+          <option value="">All Status</option>
+          <option value="under repairing">Under Repairing</option>
+          <option value="repaired">Repaired</option>
+          <option value="no issue found">No Issue Found</option>
+          <option value="out without repair">Out Without Repair</option>
+          <option value="waiting for parts">Waiting for parts</option>
+          <option value="waiting for customer confirmation">Waiting for Customer confirmation</option>
+        </select>
+        <select id="searchCategory" onchange="applySearch()">
+          <option value="">All Category</option>
+          <option>Lumens</option>
+          <option>Cypress</option>
+          <option>BXB</option>
+          <option>AHA</option>
+          <option>Amplimic</option>
+          <option>Other</option>
+        </select>
+        <input id="searchModel" placeholder="Search Model No" oninput="applySearch()">
+        <input id="searchSerial" placeholder="Serial No" oninput="applySearch()">
+        <input id="searchCompany" placeholder="Search Company" oninput="applySearch()">
+        <button class="histBtn" onclick="applySearch()">Search</button>
+        <button class="reset" onclick="clearSearch()">Clear</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>In Date</th>
+              <th>Reference by</th>
+              <th>Who Received</th>
+              <th>Category</th>
+              <th>Model No</th>
+              <th>Serial No</th>
+              <th>Warranty Status</th>
+              <th>Qty</th>
+              <th>Company Name</th>
+              <th>Issue</th>
+              <th>Status</th>
+              <th>Faulty Part</th>
+              <th>Good Part</th>
+              <th>Repair By</th>
+              <th>Repair Date</th>
+              <th>Remark</th>
+              <th>Edit</th>
+            </tr>
+          </thead>
+          <tbody id="repairTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxgT2yo_EeVanbfx0Ej9zl9F8jZCK2sd8dT_BOoZkDfimqPQ6GhuMsCwlpg-36181tK/exec";
+    let allData = [];
+
+    const addSection = document.getElementById("addSection");
+    const historySection = document.getElementById("historySection");
+    const repairTableBody = document.getElementById("repairTableBody");
+    const editSerial = document.getElementById("editSerial");
+
+    function showAdd() { addSection.classList.remove("hidden"); historySection.classList.add("hidden") }
+    function showHistory() { addSection.classList.add("hidden"); historySection.classList.remove("hidden"); loadHistory() }
+    function resetForm() {
+      document.querySelectorAll("#addSection input, #addSection textarea, #addSection select")
+        .forEach(e => e.value = "");
+      editSerial.value = "";
+      ["editCategory", "editModel", "editDate", "editKey"].forEach(id =>
+        document.getElementById(id).value = ""
+      );
+      document.getElementById("editMode").value = "";
+    }
+
+    function saveRepair() {
+      const p = new URLSearchParams();
+      
+      const isEdit = document.getElementById("editMode").value === "edit";
+      p.append("action", isEdit ? "edit" : "add");
+      
+      if (isEdit) {
+        p.append("serialno", editSerial.value);
+        p.append("originalSerial", editSerial.value);
+        p.append("newSerial", document.getElementById("serialno").value);
+        p.append("originalCategory", document.getElementById("editCategory").value);
+        p.append("originalModel", document.getElementById("editModel").value);
+        p.append("originalRepairDate", document.getElementById("editDate").value);
+        p.append("editKey", document.getElementById("editKey").value);
+      }
+
+      ["repairindate", "whoreceived", "receivedby", "category", "model", "serialno", "warrantystatus", "qty", "addresscompanyname", "issues", "repairstatus", "faultypartno", "goodpartno", "repairby", "repairoutdate", "remark"]
+        .forEach(id => {
+          if (!(id === "serialno" && isEdit)) {
+            p.append(id, document.getElementById(id).value);
+          }
+        });
+
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: p.toString()
+      })
+      .then(() => { 
+        Swal.fire("Saved", "Operation Successful!", "success"); 
+        resetForm(); 
+        showHistory(); 
+      })
+      .catch(() => Swal.fire("Error", "Something went wrong", "error"));
+    }
+
+    function loadHistory() {
+      axios.get(WEB_APP_URL).then(r => {
+        allData = r.data.reverse();
+        renderTable(allData);
+      })
+    }
+
+    function renderTable(data) {
+      repairTableBody.innerHTML = "";
+      data.forEach(d => {
+        const rowStatus = String(d.repairstatus || "").trim().toLowerCase();
+        const highlightClass = rowStatus === "under repairing" ? "row-red" : "";
+
+        const rowDataAttr = encodeURIComponent(JSON.stringify(d));
+
+        repairTableBody.innerHTML += `
+        <tr class="${highlightClass}">
+          <td>${d.repairindate || ""}</td>
+          <td>${d.receivedby || ""}</td>
+          <td>${d.whoreceived || ""}</td>
+          <td>${d.category || ""}</td>
+          <td>${d.model || ""}</td>
+          <td>${d.serialno || ""}</td>
+          <td>${d.warrantystatus || ""}</td>
+          <td>${d.qty || ""}</td>
+          <td>${d.addresscompanyname || ""}</td>
+          <td>${d.issues || ""}</td>
+          <td>${d.repairstatus || ""}</td>
+          <td>${d.faultypartno || ""}</td>
+          <td>${d.goodpartno || ""}</td>
+          <td>${d.repairby || ""}</td>
+          <td>${d.repairoutdate || ""}</td>
+          <td>${d.remark || ""}</td>
+          <td><button class="edit" onclick="editRow('${rowDataAttr}')">Edit</button></td>
+        </tr>`;
+      });
+    }
+
+    function applySearch() {
+      const st = searchStatus.value.toLowerCase();
+      const c = searchCategory.value;
+      const m = searchModel.value.toLowerCase();
+      const s = searchSerial.value.toLowerCase();
+      const co = searchCompany.value.toLowerCase();
+
+      const filtered = allData.filter(d => {
+        const rowStatus = String(d.repairstatus || "").trim().toLowerCase();
+        const rowCompany = String(d.addresscompanyname || "").toLowerCase();
+        return (!st || rowStatus === st) &&
+          (!c || d.category === c) &&
+          (!m || String(d.model).toLowerCase().includes(m)) &&
+          (!s || String(d.serialno).toLowerCase().includes(s)) &&
+          (!co || rowCompany.includes(co));
+      });
+      renderTable(filtered);
+    }
+
+    function clearSearch() {
+      document.querySelectorAll(".search-box input, .search-box select").forEach(e => e.value = "");
+      renderTable(allData);
+    }
+
+    function editRow(encodedData) {
+      const r = JSON.parse(decodeURIComponent(encodedData));
+      showAdd();
+      
+      document.getElementById("repairindate").value = r.repairindate || "";
+      document.getElementById("whoreceived").value = r.whoreceived || "";
+      document.getElementById("receivedby").value = r.receivedby || "";
+      document.getElementById("category").value = String(r.category || "").trim();
+      document.getElementById("model").value = r.model || "";
+      document.getElementById("serialno").value = r.serialno || "";
+      document.getElementById("warrantystatus").value = r.warrantystatus || "";
+      document.getElementById("qty").value = r.qty || "";
+      document.getElementById("addresscompanyname").value = r.addresscompanyname || "";
+      document.getElementById("issues").value = r.issues || "";
+      document.getElementById("repairstatus").value = r.repairstatus || "";
+      document.getElementById("faultypartno").value = r.faultypartno || "";
+      document.getElementById("goodpartno").value = r.goodpartno || "";
+      document.getElementById("repairby").value = r.repairby || "";
+      document.getElementById("repairoutdate").value = r.repairoutdate || "";
+      document.getElementById("remark").value = r.remark || "";
+      
+      editSerial.value = String(r.serialno || "").trim();
+      document.getElementById("editCategory").value = String(r.category || "").trim();
+      document.getElementById("editModel").value = String(r.model || "").trim();
+      document.getElementById("editDate").value = String(r.repairindate || "").trim();
+      document.getElementById("editKey").value = [
+        r.category,
+        r.model,
+        r.serialno,
+        r.repairindate
+      ].map(v => String(v ?? "").trim()).join("|");
+      document.getElementById("editMode").value = "edit";
+    }
+  </script>
+</body>
+
+</html>

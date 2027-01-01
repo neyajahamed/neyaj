@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Lock System</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px
+        }
+
+        .container {
+            max-width: 100%;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        label {
+            margin-bottom: 3px;
+            font-weight: bold
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            margin: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .main {
+            background: #6c757d;
+            color: #fff
+        }
+
+        .add {
+            background: #28a745;
+            color: #fff;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        th {
+            background: #e6c15a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px
+        }
+
+        .card {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .open {
+            background: #0ff153;
+            color: #000;
+        }
+
+        .closed {
+            background: #e72806;
+        }
+
+        .total {
+            background: #007bff;
+        }
+
+        .filter-box {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            background: #eee;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .action-btn {
+            color: blue;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #formSection,
+        #tableSection {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Case Locking System</h2>
+        <div style="text-align:center;">
+            <button class="main" onclick="showForm()">+ Add Case Lock</button>
+            <button class="main" onclick="showTable()">📊 View History & Dashboard</button>
+        </div>
+
+        <div class="dashboard" id="dashboard" style="display:none;">
+            <div class="card total">Total Cases: <span id="total">0</span></div>
+            <div class="card open">Open: <span id="open">0</span></div>
+            <div class="card closed">Closed: <span id="closed">0</span></div>
+        </div>
+
+        <div id="formSection">
+            <!-- Hidden Input to track Edit Mode -->
+            <input type="hidden" id="editRowIndex" value="-1">
+
+            <div class="form-group">
+                <div class="field">
+                    <label>Reference By Case Lock</label>
+                    <div style="display:flex; gap:5px;">
+                        <select id="lockedBy" style="flex:1;"></select>
+                        <input type="text" id="newAgent" placeholder="New Name" style="width:100px;">
+                        <button onclick="addAgent()" style="padding:5px; background:#007bff; color:#fff;">Add</button>
+                    </div>
+                </div>
+                <div class="field"><label>Company Details</label><input id="company"></div>
+                <div class="field"><label>Product Details</label><input id="product"></div>
+                <div class="field"><label>Case Lock Date</label><input type="date" id="lockDate"></div>
+                <div class="field"><label>End User Details</label><input id="endUser"></div>
+                <div class="field"><label>Location</label><input id="locationInput"></div>
+                <div class="field"><label>Tender Ref</label><input id="tenderRef"></div>
+                <div class="field"><label>End Date of Tender</label><input type="date" id="tenderEnd"></div>
+                <div class="field"><label>Model's</label><input id="model"></div>
+                <div class="field">
+                    <label>Status</label>
+                    <select id="statusInput">
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+                <div class="field" style="grid-column: span 2;"><label>Remarks</label><textarea id="remarks"></textarea>
+                </div>
+            </div>
+            <button class="add" id="saveBtn" onclick="addData()">Save Case Data</button>
+        </div>
+
+        <div id="tableSection">
+            <div class="filter-box">
+                <select id="filterAgent" onchange="searchData()"></select>
+                <input id="searchCompany" placeholder="🔍 Company" onkeyup="searchData()">
+                <input id="searchProduct" placeholder="🔍 Product" onkeyup="searchData()">
+                <input id="searchLocation" placeholder="🔍 Location" onkeyup="searchData()">
+            </div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Reference BY Case Lock</th>
+                            <th>Company Details</th>
+                            <th>Product Details</th>
+                            <th>Case Lock Date</th>
+                            <th>End User Details</th>
+                            <th>Location</th>
+                            <th>Tender Ref</th>
+                            <th>End Date of Tender</th>
+                            <th>Model No </th>
+                            <th>Status</th>
+                            <th>Close Date</th>
+                            <th>Remarks</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let data = [], editIndex = -1;
+        const SHEET_API = "https://script.google.com/macros/s/AKfycbx_x6uE8i2w7HF9LAt8xB7HThKgVqLQu0VhFleEo_oiweYUefVnPhgROGtXpLjzvVWLYQ/exec";
+
+        function formatDate(d) { return d ? d.split("T")[0] : ""; }
+
+        let agents = ["Raman Sir", "Shubhra Ma'am", "Vinod Sir", "Anil Sir", "Neeraj Sir", "Prabjot Sir", "Ravindra Sir"];
+
+        function loadAgents() {
+            const lb = document.getElementById("lockedBy");
+            const fa = document.getElementById("filterAgent");
+            lb.innerHTML = "";
+            fa.innerHTML = '<option value="">All Agents</option>';
+            agents.forEach(a => {
+                lb.innerHTML += `<option value="${a}">${a}</option>`;
+                fa.innerHTML += `<option value="${a}">${a}</option>`;
+            });
+        }
+
+        function addAgent() {
+            let n = document.getElementById("newAgent").value.trim();
+            if (!n) return Swal.fire("Error", "Enter name first", "warning");
+            if (agents.includes(n)) return Swal.fire("Info", "Name already exists", "info");
+            agents.push(n);
+            loadAgents();
+            document.getElementById("newAgent").value = "";
+            Swal.fire("Success", "Agent added to list", "success");
+        }
+
+        async function loadData() {
+            Swal.showLoading();
+            try {
+                let res = await fetch(SHEET_API);
+                data = await res.json();
+                render();
+                updateDashboard();
+            } catch (e) { console.error("Error loading data:", e); }
+            Swal.close();
+        }
+
+        function showForm() {
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('tableSection').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'none';
+
+            // Jab New Add karein toh form reset ho jaye
+            if (editIndex === -1) {
+                clearForm();
+                document.getElementById('saveBtn').innerText = "Save Case Data";
+            }
+        }
+
+        function clearForm() {
+            document.getElementById("company").value = "";
+            document.getElementById("product").value = "";
+            document.getElementById("lockDate").value = "";
+            document.getElementById("endUser").value = "";
+            document.getElementById("locationInput").value = "";
+            document.getElementById("tenderRef").value = "";
+            document.getElementById("tenderEnd").value = "";
+            document.getElementById("model").value = "";
+            document.getElementById("statusInput").value = "Open";
+            document.getElementById("remarks").value = "";
+            editIndex = -1;
+        }
+
+        function showTable() {
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('tableSection').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'flex';
+            loadData();
+        }
+
+        function addData() {
+            let obj = {
+                // Agar editIndex -1 nahi hai, matlab hum edit kar rahe hain
+                rowIndex: editIndex !== -1 ? data[editIndex].rowIndex : null,
+                lockedBy: document.getElementById("lockedBy").value,
+                company: document.getElementById("company").value,
+                product: document.getElementById("product").value,
+                lockDate: document.getElementById("lockDate").value,
+                endUser: document.getElementById("endUser").value,
+                location: document.getElementById("locationInput").value,
+                tenderRef: document.getElementById("tenderRef").value,
+                tenderEnd: document.getElementById("tenderEnd").value,
+                model: document.getElementById("model").value,
+                status: document.getElementById("statusInput").value,
+                remarks: document.getElementById("remarks").value,
+                closeDate: editIndex !== -1 ? data[editIndex].closeDate : ""
+            };
+
+            Swal.fire({ title: 'Saving...', didOpen: () => { Swal.showLoading() } });
+
+            fetch(SHEET_API, {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify(obj)
+            }).then(() => {
+                Swal.fire("Success", "Data synchronized with Google Sheet", "success");
+                editIndex = -1; // Reset after save
+                showTable();
+            });
+        }
+
+        function render() {
+            const tbody = document.getElementById("tbody");
+            tbody.innerHTML = "";
+            let sorted = [...data].sort((a, b) => new Date(b.lockDate) - new Date(a.lockDate));
+
+            sorted.forEach((d) => {
+                let actualIndex = data.indexOf(d);
+                tbody.innerHTML += `<tr>
+                    <td>${d.lockedBy}</td>
+                    <td>${d.company}</td>
+                    <td>${d.product}</td>
+                    <td>${formatDate(d.lockDate)}</td>
+                    <td>${d.endUser}</td>
+                    <td>${d.location || ''}</td>
+                    <td>${d.tenderRef}</td>
+                    <td>${formatDate(d.tenderEnd)}</td>
+                    <td>${d.model}</td>
+                    <td><b style="color:${d.status === 'Open' ? '#28a745' : d.status === 'Closed' ? '#e72806' : '#ffc107'}">${d.status}</b></td>
+                    <td>${formatDate(d.closeDate)}</td>
+                    <td>${d.remarks}</td>
+                    <td>
+                        <span class="action-btn" onclick="editData(${actualIndex})">Edit</span> | 
+                        <span class="action-btn" onclick="${d.status === 'Closed' ? `reopenCase(${actualIndex})` : `closeCase(${actualIndex})`}">
+                            ${d.status === 'Closed' ? 'Reopen' : 'Close'}
+                        </span>
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function editData(i) {
+            editIndex = i; // Global index set kiya
+            let d = data[i];
+
+            document.getElementById("lockedBy").value = d.lockedBy;
+            document.getElementById("company").value = d.company;
+            document.getElementById("product").value = d.product;
+            document.getElementById("lockDate").value = formatDate(d.lockDate);
+            document.getElementById("endUser").value = d.endUser;
+            document.getElementById("locationInput").value = d.location || "";
+            document.getElementById("tenderRef").value = d.tenderRef;
+            document.getElementById("tenderEnd").value = formatDate(d.tenderEnd);
+            document.getElementById("model").value = d.model;
+            document.getElementById("statusInput").value = d.status;
+            document.getElementById("remarks").value = d.remarks;
+
+            document.getElementById('saveBtn').innerText = "Update Case Data";
+            showForm();
+        }
+
+        // --- Baki functions (search, updateDashboard, etc.) same rahenge ---
+        function closeCase(i) {
+            data[i].status = "Closed";
+            data[i].closeDate = new Date().toISOString().split("T")[0];
+            updateSheet(data[i]);
+        }
+        function reopenCase(i) {
+            data[i].status = "Open";
+            data[i].closeDate = "";
+            updateSheet(data[i]);
+        }
+        function updateSheet(obj) {
+            Swal.showLoading();
+            fetch(SHEET_API, { method: "POST", mode: "no-cors", body: JSON.stringify(obj) })
+                .then(() => { Swal.fire("Updated", "Status Changed", "success"); loadData(); });
+        }
+        function updateDashboard() {
+            document.getElementById("total").innerText = data.length;
+            document.getElementById("open").innerText = data.filter(d => d.status === "Open" || d.status === "In Progress").length;
+            document.getElementById("closed").innerText = data.filter(d => d.status === "Closed").length;
+        }
+        function searchData() {
+            let a = document.getElementById("filterAgent").value.toLowerCase();
+            let c = document.getElementById("searchCompany").value.toLowerCase();
+            let p = document.getElementById("searchProduct").value.toLowerCase();
+            let l = document.getElementById("searchLocation").value.toLowerCase();
+            document.querySelectorAll("#tbody tr").forEach(r => {
+                let cells = r.getElementsByTagName("td");
+                let match = cells[0].innerText.toLowerCase().includes(a) &&
+                    cells[1].innerText.toLowerCase().includes(c) &&
+                    cells[2].innerText.toLowerCase().includes(p) &&
+                    cells[5].innerText.toLowerCase().includes(l);
+                r.style.display = match ? "" : "none";
+            });
+        }
+        window.onload = () => { loadAgents(); loadData(); }
+    </script>
+</body>
+
+</html>

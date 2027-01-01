@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spare Parts Price List</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 15px;
+            color: #000;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 15px;
+            border: 1px solid #ccc;
+        }
+
+        /* Filter Bar */
+        .filter-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            background: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        select {
+            padding: 6px 12px;
+            font-size: 14px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            background-color: #fff;
+        }
+
+        /* Table Excel Style (Matching Screenshot) */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #ffffff;
+        }
+
+        /* Header Styling - Exact Yellow Fill from Screenshot */
+        th {
+            background-color: #FFF2CC !important;
+            color: #000000;
+            font-weight: bold;
+            font-size: 13px;
+            border: 1px solid #000000;
+            padding: 8px 10px;
+            text-align: center;
+            vertical-align: middle;
+            white-space: pre-line;
+            /* Allows line breaks like Price/Unit (USD) */
+        }
+
+        /* Cell Grid Styling */
+        td {
+            border: 1px solid #000000;
+            padding: 6px 10px;
+            font-size: 13px;
+            vertical-align: middle;
+            color: #000;
+        }
+
+        tr:hover {
+            background-color: #f1f3f5;
+        }
+
+        /* Specific Alignments matching Excel */
+        .col-no {
+            text-align: center;
+            width: 50px;
+        }
+
+        .col-part {
+            text-align: center;
+            width: 140px;
+            font-weight: bold;
+        }
+
+        .col-desc {
+            text-align: left;
+        }
+
+        .col-photo {
+            text-align: center;
+            width: 150px;
+        }
+
+        .col-model {
+            text-align: center;
+            width: 120px;
+        }
+
+        .col-v01 {
+            text-align: center;
+            width: 80px;
+        }
+
+        .col-price {
+            text-align: center;
+            width: 110px;
+        }
+
+        .col-remark {
+            text-align: left;
+            width: 130px;
+        }
+
+        /* Photo Styling inside Table */
+        .part-img {
+            max-width: 120px;
+            max-height: 80px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .no-img {
+            font-size: 11px;
+            color: #777;
+            font-style: italic;
+        }
+
+        .loader {
+            text-align: center;
+            padding: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="modelSelect">Select Model:</label>
+                <select id="modelSelect" onchange="filterData()">
+                    <option value="ALL">All Models</option>
+                </select>
+            </div>
+            <div id="totalCount" style="font-weight: bold; font-size: 14px;">Total Parts: 0</div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-responsive">
+            <div id="loading" class="loader">Loading data from Google Sheet...</div>
+
+            <table id="partsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th class="col-no">No.</th>
+                        <th class="col-part">Order Part Number</th>
+                        <th class="col-desc">DESCRIPTION</th>
+                        <th class="col-photo">Photo</th>
+                        <th class="col-model">Model NO</th>
+                        <th class="col-v01">V01</th>
+                        <th class="col-price">Price/Unit<br>(USD)</th>
+                        <th class="col-remark">Remark</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data rows dynamically injected here -->
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        // ⚠️ APNE GOOGLE APPS SCRIPT WEB APP KA URL YAHAN PASTE KAREIN
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynk8ntn_IHc8c5gdxni1mc6X3EvCFjIcNKL9d61ekEGfydxJ2TFvAmXKTd2c0XeghJgw/exec";
+
+        let allRowsData = [];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchData();
+        });
+
+        function fetchData() {
+            fetch(SCRIPT_URL)
+                .then(response => response.json())
+                .then(data => {
+                    allRowsData = data.rows || [];
+                    populateModelDropdown(data.models || []);
+                    renderTable(allRowsData);
+
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('partsTable').style.display = 'table';
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('loading').innerHTML = '<span style="color:red;">Error loading data. Check Web App URL deployment!</span>';
+                });
+        }
+
+        function populateModelDropdown(models) {
+            const select = document.getElementById('modelSelect');
+            select.innerHTML = '<option value="ALL">All Models</option>';
+
+            models.forEach(model => {
+                if (model) {
+                    const option = document.createElement('option');
+                    option.value = model;
+                    option.textContent = model;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        function renderTable(rows) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            document.getElementById('totalCount').innerText = `Total Parts: ${rows.length}`;
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 15px;">No parts found.</td></tr>';
+                return;
+            }
+
+            rows.forEach(row => {
+                const tr = document.createElement('tr');
+
+                // Image Display Logic
+                let photoHtml = '<span class="no-img">No Image</span>';
+                if (row.photo && row.photo.trim() !== '') {
+                    photoHtml = `<img src="${row.photo}" class="part-img" alt="Part Photo" onerror="this.onerror=null; this.outerHTML='<span class=\\'no-img\\'>Image Error</span>';" />`;
+                }
+
+                tr.innerHTML = `
+          <td class="col-no">${row.no || ''}</td>
+          <td class="col-part">${row.orderPartNo || ''}</td>
+          <td class="col-desc">${row.description || ''}</td>
+          <td class="col-photo">${photoHtml}</td>
+          <td class="col-model">${row.modelNo || ''}</td>
+          <td class="col-v01">${row.v01 || ''}</td>
+          <td class="col-price">${row.price ? '$' + row.price : ''}</td>
+          <td class="col-remark">${row.remark || ''}</td>
+        `;
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterData() {
+            const selectedModel = document.getElementById('modelSelect').value;
+            if (selectedModel === 'ALL') {
+                renderTable(allRowsData);
+            } else {
+                const filtered = allRowsData.filter(row => row.modelNo === selectedModel);
+                renderTable(filtered);
+            }
+        }
+    </script>
+</body>
+
+</html>

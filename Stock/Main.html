@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Inventory</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .page-shell {
+      width: min(100%, 1500px);
+      margin: 0 auto;
+    }
+
+    .header-title {
+      color: #0c0c0c;
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    /* Top Navigation Buttons */
+    .nav-buttons {
+      display: flex;
+      gap: 15px;
+      margin: 0 auto 20px;
+      width: 100%;
+      max-width: 950px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      border: 1px solid #000000;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #ffffff;
+      color: #374151;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .nav-btn.active {
+      background-color: #31b7f5;
+      color: #ffffff;
+      border-color: #000000;
+      box-shadow: 0 3px 8px rgba(16, 124, 65, 0.25);
+    }
+
+    /* Cards */
+    .content-card {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      width: 100%;
+      max-width: 2000px;
+      display: none;
+      border: 1px solid #000000;
+    }
+
+    .content-card.active {
+      display: block;
+    }
+
+    /* History Table Design - Black Grid Lines */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .brand-select {
+      padding: 8px 12px;
+      border: 1px solid #000000;
+      border-radius: 5px;
+      min-width: 180px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .refresh-btn {
+      padding: 8px 16px;
+      background-color: #0284c7;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .export-btn {
+      padding: 8px 16px;
+      background-color: #107c41;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border: 1px solid #000000;
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background-color: #ffffff;
+    }
+
+    th,
+    td {
+      border: 1px solid #000000;
+      padding: 10px 14px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #7e80f8;
+      color: #ffffff;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9fafb;
+    }
+
+    tr:hover {
+      background-color: #f3f4f6;
+    }
+
+    .action-remark-btn {
+      padding: 5px 12px;
+      background-color: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .remark-column {
+      display: none;
+    }
+
+    .remark-column.visible {
+      display: table-cell;
+    }
+
+    .project-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+      max-width: 950px;
+      margin: 0 auto 15px;
+    }
+
+    .project-button {
+      flex: 1 1 120px;
+      padding: 11px 16px;
+      border: 1px solid #107c41;
+      border-radius: 6px;
+      background: #fff;
+      color: #374151;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 17;
+    }
+
+    .project-button.active,
+    .project-button:hover {
+      background: #55d6ec;
+      color: #fff;
+    }
+
+    .project-button:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 12px; }
+      .content-card { padding: 16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell">
+    <h2 class="header-title" id="page-title"> Stock Inventory - Lumens</h2>
+    <div class="project-switcher" role="group" aria-label="Choose project">
+      <button type="button" class="project-button active" data-project="Lumens" aria-pressed="true" onclick="switchProject('Lumens')">Lumens</button>
+      <button type="button" class="project-button" data-project="BXB" aria-pressed="false" onclick="switchProject('BXB')">BXB</button>
+      <button type="button" class="project-button" data-project="Cypress" aria-pressed="false" onclick="switchProject('Cypress')">Cypress</button>
+      <button type="button" class="project-button" data-project="AHA" aria-pressed="false" onclick="switchProject('AHA')">AHA</button>
+      <button type="button" class="project-button" data-project="warehouse" aria-pressed="false" onclick="switchProject('warehouse')">warehouse</button>
+    </div>
+
+    <!-- SECTION 2: Stock History Table -->
+    <div id="section-history" class="content-card active">
+    <div class="history-header">
+      <h3 style="margin:0; color:#107c41;">Inventory History</h3>
+      <div class="filter-group">
+        <!-- Dynamic Brand Select Dropdown -->
+        <select id="brandFilter" class="brand-select" onchange="filterTable()">
+          <option value="ALL">ALL Categories</option>
+        </select>
+        <button class="refresh-btn" onclick="fetchHistory()">Refresh</button>
+        <button class="export-btn" onclick="exportToExcel()">📊 Export Excel</button>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Categories</th>
+            <th>Model No</th>
+            <th>Qty</th>
+            <th class="remark-column">Remark</th>
+            <th style="text-align: center;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td colspan="4" style="text-align: center;">Click "Stock History" to load data</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    const PROJECT_URLS = {
+      Lumens: "https://script.google.com/macros/s/AKfycbx8fkpVtr__TPm_9Usw3URDDzPk261XzpxNS1a6IhMiBtYz_J5sdIr_Px-hyUIPFNt5bQ/exec",
+      BXB: "https://script.google.com/macros/s/AKfycbxopFMiDJPkpShbo_P3Bq_rV25XGCSyHq_e-UmDIdovZv6XNENuOt53JbOuhrsudtx_Kw/exec",
+      Cypress: "https://script.google.com/macros/s/AKfycbyqZGPfnXduYDZtL5CcEhOjVqd9IZUXeXjjAPl147t0wvDC13iyeNzFtWBOOI3UhLCA/exec",
+      AHA: "https://script.google.com/macros/s/AKfycbx8fkpVtr__TPm_9Usw3URDDzPk261XzpxNS1a6IhMiBtYz_J5sdIr_Px-hyUIPFNt5bQ/exec",
+      warehouse: "https://script.google.com/macros/s/AKfycbx8fkpVtr__TPm_9Usw3URDDzPk261XzpxNS1a6IhMiBtYz_J5sdIr_Px-hyUIPFNt5bQ/exec"
+    };
+    let SCRIPT_URL = PROJECT_URLS.Lumens;
+    let historyRequestId = 0;
+
+    let inventoryData = [];
+    let displayedData = [];
+    let remarksVisible = false;
+
+    function switchProject(project) {
+      if (!Object.prototype.hasOwnProperty.call(PROJECT_URLS, project)) {
+        throw new Error(`Unknown project: ${project}`);
+      }
+
+      SCRIPT_URL = PROJECT_URLS[project];
+      historyRequestId++;
+      inventoryData = [];
+      displayedData = [];
+      remarksVisible = false;
+      document.getElementById('page-title').innerText = ` Stock Inventory Of - ${project}`;
+      document.getElementById('brandFilter').innerHTML = '<option value="ALL">ALL Categories</option>';
+      document.getElementById('tableBody').innerHTML = '<tr><td colspan="4" style="text-align: center;">Click "Stock History" to load data</td></tr>';
+      document.querySelectorAll('.project-button').forEach(button => {
+        const selected = button.dataset.project === project;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      fetchHistory();
+    }
+
+    function fetchHistory() {
+      const requestId = ++historyRequestId;
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = `<tr><td colspan="${remarksVisible ? 5 : 4}" style="text-align: center;">Loading data from Google Sheet...</td></tr>`;
+
+      fetch(SCRIPT_URL)
+        .then(res => res.json())
+        .then(response => {
+          if (requestId !== historyRequestId) return;
+          if (response.result === "success") {
+            inventoryData = response.data;
+            populateBrandFilter(inventoryData);
+            filterTable();
+          }
+        })
+        .catch(err => {
+          if (requestId !== historyRequestId) return;
+          tbody.innerHTML = `<tr><td colspan="${remarksVisible ? 5 : 4}" style="text-align: center; color: red;">Failed to load data</td></tr>`;
+        });
+    }
+
+    // --- FIX 1: Duplicate Brand Names Clear Hone Ka Logic ---
+    function populateBrandFilter(data) {
+      const brandFilter = document.getElementById('brandFilter');
+      const currentSelection = brandFilter.value;
+
+      // Duplicate, Extra Spaces aur Case Sensitivity (Capital/Small) fix karne ke liye Logic
+      const uniqueBrandsMap = new Map();
+
+      data.forEach(row => {
+        if (row[0] && String(row[0]).trim() !== '') {
+          const cleanBrand = String(row[0]).trim();
+          const lowerKey = cleanBrand.toLowerCase();
+          // Map se duplicate same name drop ho jayega
+          if (!uniqueBrandsMap.has(lowerKey)) {
+            uniqueBrandsMap.set(lowerKey, cleanBrand);
+          }
+        }
+      });
+
+      const uniqueBrands = Array.from(uniqueBrandsMap.values());
+
+      brandFilter.innerHTML = '<option value="ALL">ALL Categories</option>';
+      uniqueBrands.forEach(brand => {
+        const option = document.createElement('option');
+        option.value = brand;
+        option.innerText = brand;
+        brandFilter.appendChild(option);
+      });
+
+      if (uniqueBrands.includes(currentSelection)) {
+        brandFilter.value = currentSelection;
+      }
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${remarksVisible ? 5 : 4}" style="text-align: center;">No inventory records found</td></tr>`;
+        return;
+      }
+
+      data.forEach((row) => {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td>${row[0] || ''}</td>
+          <td>${row[1] || ''}</td>
+          <td>${row[2] || ''}</td>
+          <td class="remark-column${remarksVisible ? ' visible' : ''}">${row[3] || ''}</td>
+          <td style="text-align: center;">
+            <button class="action-remark-btn" onclick="toggleRemarkColumn()">Remark</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function toggleRemarkColumn() {
+      remarksVisible = !remarksVisible;
+      document.querySelectorAll('.remark-column').forEach(cell => {
+        cell.classList.toggle('visible', remarksVisible);
+      });
+    }
+
+    // --- FIX 2: Dynamic Filter Jo Selected Brand Ka Poora Data Dikhata Hai ---
+    function filterTable() {
+      const selectedBrand = document.getElementById('brandFilter').value;
+
+      displayedData = inventoryData.filter(row => {
+        if (selectedBrand === 'ALL') return true;
+        // Case-insensitive aur trimmed comparison taaki AHA ka saara data show ho
+        return String(row[0]).trim().toLowerCase() === selectedBrand.trim().toLowerCase();
+      });
+
+      renderTable(displayedData);
+    }
+
+    function exportToExcel() {
+      if (!displayedData || displayedData.length === 0) {
+        alert("No data available to export!");
+        return;
+      }
+
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "Category,Model No,Qty,Remark\n";
+
+      displayedData.forEach(row => {
+        let b = `"${(row[0] || '').toString().replace(/"/g, '""')}"`;
+        let m = `"${(row[1] || '').toString().replace(/"/g, '""')}"`;
+        let q = `"${(row[2] || '').toString().replace(/"/g, '""')}"`;
+        let r = `"${(row[3] || '').toString().replace(/"/g, '""')}"`;
+        csvContent += `${b},${m},${q},${r}\n`;
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+
+      const fileName = `Podium_Inventory_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.setAttribute("download", fileName);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    fetchHistory();
+  </script>
+
+</body>
+
+</html>
