@@ -578,7 +578,6 @@
       </details>
     </div>
   </header>
-  <div id="backgroundMusicPlayer" class="background-music-player" aria-hidden="true"></div>
   <span id="backgroundMusicStatus" class="visually-hidden" role="status" aria-live="polite"></span>
 
   <div class="access-gate" id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
@@ -3436,114 +3435,7 @@
       showDashboard(true);
     });
   </script>
-  <script>
-    (() => {
-      const videoId = 'McDnkgELK1I';
-      const logo = document.getElementById('backgroundMusicControl');
-      const status = document.getElementById('backgroundMusicStatus');
-      let player = null;
-      let userEnabledMusic = false;
-      let stopRequested = false;
-      let logoClickTimer = null;
-
-      const enableMusic = () => {
-        userEnabledMusic = true;
-        stopRequested = false;
-        logo.setAttribute('aria-pressed', 'true');
-        status.textContent = 'Background music enabled.';
-        if (!player) return;
-        player.unMute();
-        player.setVolume(35);
-        player.playVideo();
-      };
-
-      const stopMusic = () => {
-        stopRequested = true;
-        userEnabledMusic = false;
-        window.clearTimeout(logoClickTimer);
-        logoClickTimer = null;
-        logo.setAttribute('aria-pressed', 'false');
-        status.textContent = 'Background music stopped.';
-        document.removeEventListener('click', enableMusicOnFirstPageClick);
-        if (player) player.pauseVideo();
-      };
-
-      const enableMusicOnFirstPageClick = event => {
-        if (logo.contains(event.target)) return;
-        document.removeEventListener('click', enableMusicOnFirstPageClick);
-        enableMusic();
-      };
-
-      logo.addEventListener('click', () => {
-        window.clearTimeout(logoClickTimer);
-        logoClickTimer = window.setTimeout(() => {
-          logoClickTimer = null;
-          enableMusic();
-        }, 250);
-      });
-
-      logo.addEventListener('dblclick', event => {
-        event.preventDefault();
-        stopMusic();
-      });
-
-      logo.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          enableMusic();
-        }
-      });
-
-      document.addEventListener('click', enableMusicOnFirstPageClick);
-
-      window.onYouTubeIframeAPIReady = () => {
-        player = new YT.Player('backgroundMusicPlayer', {
-          width: '200',
-          height: '200',
-          videoId,
-          playerVars: {
-            autoplay: 1,
-            controls: 0,
-            loop: 1,
-            playlist: videoId,
-            playsinline: 1,
-            rel: 0
-          },
-          events: {
-            onReady: event => {
-              event.target.mute();
-              if (stopRequested) {
-                event.target.pauseVideo();
-                return;
-              }
-              event.target.playVideo();
-              if (userEnabledMusic) {
-                event.target.unMute();
-                event.target.setVolume(35);
-                event.target.playVideo();
-              }
-            },
-            onAutoplayBlocked: () => {
-              status.textContent = 'Music autoplay was blocked. Click the page to start it.';
-            },
-            onError: event => {
-              status.textContent = 'The YouTube music video could not be played.';
-              console.error('YouTube background music error:', event.data);
-            }
-          }
-        });
-      };
-
-      const apiScript = document.createElement('script');
-      apiScript.src = 'https://www.youtube.com/iframe_api';
-      apiScript.async = true;
-      apiScript.onerror = () => {
-        status.textContent = 'The YouTube music player could not be loaded.';
-        console.error('Could not load the YouTube IFrame API.');
-      };
-      document.head.appendChild(apiScript);
-    })();
-  </script>
+  <script src="assets/background-music.js"></script>
 </body>
 
 </html>
