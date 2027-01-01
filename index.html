@@ -30,26 +30,6 @@
       overflow: hidden;
     }
 
-    #backgroundMusicToggle {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 10000;
-      padding: 9px 13px;
-      border: 1px solid #250c80;
-      border-radius: 999px;
-      background: #250c80;
-      box-shadow: 0 4px 12px rgba(20, 32, 54, 0.22);
-      color: #fff;
-      cursor: pointer;
-      font: 700 14px Arial, sans-serif;
-    }
-
-    #backgroundMusicToggle:focus-visible {
-      outline: 3px solid #ff9933;
-      outline-offset: 3px;
-    }
-
     .visually-hidden {
       position: absolute;
       width: 1px;
@@ -67,7 +47,6 @@
 
   <iframe id="toolFrame" name="toolFrame" src="command%20finder.html"></iframe>
   <div id="backgroundMusicPlayer" class="background-music-player" aria-hidden="true"></div>
-  <button id="backgroundMusicToggle" type="button" aria-pressed="true">Stop Music</button>
   <span id="backgroundMusicStatus" class="visually-hidden" role="status" aria-live="polite"></span>
 
   <script src="assets/background-music.js?v=3b0aba7"></script>
